@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('layouts.*', function ($view): void {
+            $navCategories = DB::table('tblcategory')
+                ->limit(10)
+                ->get();
+
+            $footerLatestJobs = DB::table('tbljob')
+                ->join('tblcompany', 'tblcompany.COMPANYID', '=', 'tbljob.COMPANYID')
+                ->select('tbljob.JOBID', 'tbljob.OCCUPATIONTITLE', 'tblcompany.COMPANYNAME')
+                ->orderByDesc('tbljob.DATEPOSTED')
+                ->limit(3)
+                ->get();
+
+            $view->with([
+                'navCategories' => $navCategories,
+                'footerLatestJobs' => $footerLatestJobs,
+            ]);
+        });
     }
 }

@@ -15,3 +15,37 @@
 @media(max-width:991px){.hero-section{padding:65px 0}.hero-visual{max-width:520px;margin:0 auto}.section-pad{padding:68px 0}.career-section .row>div:first-child{order:1}.career-section .row>div:last-child{order:2}.cta-box{padding:38px;align-items:flex-start;flex-direction:column}.cta-actions{flex-direction:row;flex-wrap:wrap}.cta-actions .btn{min-width:160px}}
 @media(max-width:767px){.hero-section{padding:52px 0}.hero-section h1{letter-spacing:-2.5px}.hero-copy{font-size:15px}.search-grid{grid-template-columns:1fr 1fr}.search-field{border-bottom:1px solid #edf0f5}.search-field:nth-child(2){border-right:0}.search-field:nth-child(3){border-bottom:0}.search-button{margin:7px;padding:12px 10px}.hero-links{gap:10px}.hero-links span{width:100%}.hero-visual{min-height:350px;margin-top:10px}.visual-orbit{width:330px;height:330px}.orbit-b{width:270px;height:270px}.visual-main-card{max-width:315px;padding:21px}.float-job{left:-2px;top:12px}.float-skill{right:-2px;bottom:10px}.stats-strip{padding:20px 0}.stat-item:nth-child(2){border-right:0}.stat-item strong{font-size:23px}.section-pad{padding:58px 0}.company-grid{grid-template-columns:repeat(2,1fr)}.company-logo{min-height:72px}.section-heading-row{align-items:flex-start;gap:15px}.section-heading-row .text-link{white-space:nowrap;margin-top:20px;font-size:11px}.section-heading-row h2{font-size:29px}.dashboard-card{grid-template-columns:105px 1fr;min-height:285px}.dash-sidebar{padding:15px 8px;font-size:8px}.dash-content{padding:18px 13px}.dash-progress>div:first-child{font-size:9px}.passport-art{min-height:290px}.passport-sheet{padding:20px}.passport-stamp{right:0;bottom:0}.cta-section{padding-bottom:60px}.cta-box{padding:30px 24px}.footer-bottom{flex-direction:column}.footer-bottom div{gap:12px}}
 @media(max-width:420px){.search-grid{grid-template-columns:1fr}.search-field{border-right:0;border-bottom:1px solid #edf0f5!important}.search-button{margin:8px 0 0}.hero-visual{transform:scale(.92);margin-left:-10px;margin-right:-10px}.trending{gap:6px}.trending a{padding:5px 8px}.dashboard-card{grid-template-columns:1fr}.dash-sidebar{display:none}.career-steps{gap:8px}.career-steps i{display:none}.passport-head{gap:7px}.verified-badge{font-size:7px;padding:5px}.section-heading-row{display:block}.section-heading-row .text-link{display:inline-block;margin-top:15px}}
+
+/* ERIS top utility bar & dropdown polish */
+.top-utility-bar {
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
+  font-size: .84rem;
+  color: var(--muted);
+}
+.top-utility-bar a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.top-utility-bar a:hover {
+  color: var(--primary);
+}
+.top-sep {
+  color: #cbd5e1;
+}
+.site-header .dropdown-menu {
+  min-width: 220px;
+  border: 1px solid var(--border) !important;
+}
+.site-header .dropdown-item {
+  font-weight: 500;
+  font-size: .92rem;
+  padding: .55rem .85rem;
+  color: var(--text);
+}
+.site-header .dropdown-item:hover,
+.site-header .dropdown-item:focus {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
