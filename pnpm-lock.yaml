@@ -9,7 +9,7 @@ importers:
   .:
     devDependencies:
       '@tailwindcss/vite':
-        specifier: ^4.0.0
+        specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(jiti@2.7.0))
       concurrently:
         specifier: ^10.0.3
@@ -18,7 +18,7 @@ importers:
         specifier: ^3.1
         version: 3.2.1(vite@8.4.1(jiti@2.7.0))
       tailwindcss:
-        specifier: ^4.0.0
+        specifier: ^4.3.5
         version: 4.3.5
       vite:
         specifier: ^8.0.0
