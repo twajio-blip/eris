@@ -33,10 +33,10 @@
                         Job Search
                     </a>
                     <ul class="dropdown-menu shadow-sm border-0 rounded-4 p-2">
-                        <li><a class="dropdown-item rounded-3" href="#">Advance Search</a></li>
-                        <li><a class="dropdown-item rounded-3" href="#">Job By Company</a></li>
-                        <li><a class="dropdown-item rounded-3" href="#">Job By Function</a></li>
-                        <li><a class="dropdown-item rounded-3" href="#">Job By Title</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{{ route('jobs.search', ['mode' => 'advance']) }}">Advance Search</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{{ route('jobs.search', ['mode' => 'company']) }}">Job By Company</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{{ route('jobs.search', ['mode' => 'function']) }}">Job By Function</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{{ route('jobs.search', ['mode' => 'title']) }}">Job By Title</a></li>
                     </ul>
                 </li>
                 <li class="nav-item dropdown">
@@ -46,7 +46,7 @@
                     <ul class="dropdown-menu shadow-sm border-0 rounded-4 p-2">
                         @forelse ($navCategories ?? [] as $category)
                             <li>
-                                <a class="dropdown-item rounded-3" href="#">
+                                <a class="dropdown-item rounded-3" href="{{ route('jobs.index', ['category' => $category->CATEGORY]) }}">
                                     {{ $category->CATEGORY }} Jobs
                                 </a>
                             </li>
@@ -56,16 +56,16 @@
                     </ul>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Company</a>
+                    <a class="nav-link {{ request()->routeIs('companies.index') ? 'active' : '' }}" href="{{ route('companies.index') }}">Company</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Hiring Now</a>
+                    <a class="nav-link {{ request()->routeIs('jobs.*') ? 'active' : '' }}" href="{{ route('jobs.index') }}">Hiring Now</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">About Us</a>
+                    <a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">About Us</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Contact</a>
+                    <a class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact</a>
                 </li>
             </ul>
             <div class="nav-actions d-flex align-items-center gap-2 mt-3 mt-xl-0 d-lg-none">
