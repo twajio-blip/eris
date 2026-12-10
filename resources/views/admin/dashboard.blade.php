@@ -4,131 +4,150 @@
 @section('page_title', 'Dashboard')
 
 @section('content')
-<div class="row g-3 mb-4">
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card d-flex align-items-center gap-3">
-            <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-building"></i></div>
-            <div>
-                <div class="fs-4 fw-bold">{{ $counts['companies'] }}</div>
-                <div class="small text-muted">Companies</div>
-            </div>
+{{-- Top 6 KPI Stat Cards --}}
+<div class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+    {{-- Companies --}}
+    <div class="flex items-center gap-3.5 rounded-2xl border border-[#e9eef6] bg-white p-4 shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cfe0ff]">
+        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-base text-brand">
+            <i class="fa-solid fa-building"></i>
+        </div>
+        <div>
+            <div class="font-head text-2xl font-extrabold leading-tight text-[#152b4b]">{{ $counts['companies'] }}</div>
+            <div class="text-xs font-medium text-muted">Companies</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card d-flex align-items-center gap-3">
-            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="fa-solid fa-briefcase"></i></div>
-            <div>
-                <div class="fs-4 fw-bold">{{ $counts['jobs'] }}</div>
-                <div class="small text-muted">Vacancies</div>
-            </div>
+
+    {{-- Vacancies --}}
+    <div class="flex items-center gap-3.5 rounded-2xl border border-[#e9eef6] bg-white p-4 shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cfe0ff]">
+        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-base text-emerald-600">
+            <i class="fa-solid fa-briefcase"></i>
+        </div>
+        <div>
+            <div class="font-head text-2xl font-extrabold leading-tight text-[#152b4b]">{{ $counts['jobs'] }}</div>
+            <div class="text-xs font-medium text-muted">Vacancies</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card d-flex align-items-center gap-3">
-            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="fa-solid fa-layer-group"></i></div>
-            <div>
-                <div class="fs-4 fw-bold">{{ $counts['categories'] }}</div>
-                <div class="small text-muted">Categories</div>
-            </div>
+
+    {{-- Categories --}}
+    <div class="flex items-center gap-3.5 rounded-2xl border border-[#e9eef6] bg-white p-4 shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cfe0ff]">
+        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky-500/10 text-base text-sky-600">
+            <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <div>
+            <div class="font-head text-2xl font-extrabold leading-tight text-[#152b4b]">{{ $counts['categories'] }}</div>
+            <div class="text-xs font-medium text-muted">Categories</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card d-flex align-items-center gap-3">
-            <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fa-solid fa-users"></i></div>
-            <div>
-                <div class="fs-4 fw-bold">{{ $counts['applicants'] }}</div>
-                <div class="small text-muted">Applicants</div>
-            </div>
+
+    {{-- Applicants --}}
+    <div class="flex items-center gap-3.5 rounded-2xl border border-[#e9eef6] bg-white p-4 shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cfe0ff]">
+        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-base text-amber-600">
+            <i class="fa-solid fa-users"></i>
+        </div>
+        <div>
+            <div class="font-head text-2xl font-extrabold leading-tight text-[#152b4b]">{{ $counts['applicants'] }}</div>
+            <div class="text-xs font-medium text-muted">Applicants</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card d-flex align-items-center gap-3">
-            <div class="stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="fa-solid fa-file-signature"></i></div>
-            <div>
-                <div class="fs-4 fw-bold">{{ $counts['applications'] }}</div>
-                <div class="small text-muted">Applications</div>
-            </div>
+
+    {{-- Applications --}}
+    <div class="flex items-center gap-3.5 rounded-2xl border border-[#e9eef6] bg-white p-4 shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cfe0ff]">
+        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-500/10 text-base text-slate-600">
+            <i class="fa-solid fa-file-signature"></i>
+        </div>
+        <div>
+            <div class="font-head text-2xl font-extrabold leading-tight text-[#152b4b]">{{ $counts['applications'] }}</div>
+            <div class="text-xs font-medium text-muted">Applications</div>
         </div>
     </div>
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card d-flex align-items-center gap-3">
-            <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="fa-solid fa-user-shield"></i></div>
-            <div>
-                <div class="fs-4 fw-bold">{{ $counts['users'] }}</div>
-                <div class="small text-muted">Admin Users</div>
-            </div>
+
+    {{-- Admin Users --}}
+    <div class="flex items-center gap-3.5 rounded-2xl border border-[#e9eef6] bg-white p-4 shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cfe0ff]">
+        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-rose-500/10 text-base text-rose-600">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+            <div class="font-head text-2xl font-extrabold leading-tight text-[#152b4b]">{{ $counts['users'] }}</div>
+            <div class="text-xs font-medium text-muted">Admin Users</div>
         </div>
     </div>
 </div>
 
-<div class="row g-4">
-    <div class="col-lg-6">
-        <div class="stat-card">
-            <h2 class="h6 fw-bold mb-3">Recent Job Vacancies</h2>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Title</th>
-                            <th>Company</th>
-                            <th>Category</th>
-                            <th>Needed</th>
+{{-- Bottom 2 Data Tables --}}
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    {{-- Recent Job Vacancies --}}
+    <div class="rounded-2xl border border-[#e9eef6] bg-white p-5 shadow-[0_8px_24px_rgba(19,43,80,0.04)]">
+        <h2 class="mb-4 font-head text-base font-bold text-[#152b4b]">Recent Job Vacancies</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left text-sm">
+                <thead class="border-b border-line bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-muted">
+                    <tr>
+                        <th class="px-3.5 py-2.5">Title</th>
+                        <th class="px-3.5 py-2.5">Company</th>
+                        <th class="px-3.5 py-2.5">Category</th>
+                        <th class="px-3.5 py-2.5">Needed</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line text-ink">
+                    @forelse ($recentJobs as $job)
+                        <tr class="transition-colors hover:bg-slate-50/60">
+                            <td class="px-3.5 py-3 font-semibold text-[#152b4b]">{{ $job->OCCUPATIONTITLE }}</td>
+                            <td class="px-3.5 py-3 text-muted">{{ $job->company->COMPANYNAME ?? 'N/A' }}</td>
+                            <td class="px-3.5 py-3">
+                                <span class="inline-flex rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-brand">
+                                    {{ $job->CATEGORY }}
+                                </span>
+                            </td>
+                            <td class="px-3.5 py-3 font-medium">{{ $job->REQ_NO_EMPLOYEES }}</td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($recentJobs as $job)
-                            <tr>
-                                <td class="fw-semibold">{{ $job->OCCUPATIONTITLE }}</td>
-                                <td>{{ $job->company->COMPANYNAME ?? 'N/A' }}</td>
-                                <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ $job->CATEGORY }}</span></td>
-                                <td>{{ $job->REQ_NO_EMPLOYEES }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-3">No job vacancies found.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-3.5 py-6 text-center text-sm text-muted">No job vacancies found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <div class="col-lg-6">
-        <div class="stat-card">
-            <h2 class="h6 fw-bold mb-3">Recent Applications</h2>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Applicant</th>
-                            <th>Job</th>
-                            <th>Date</th>
-                            <th>Status</th>
+    {{-- Recent Applications --}}
+    <div class="rounded-2xl border border-[#e9eef6] bg-white p-5 shadow-[0_8px_24px_rgba(19,43,80,0.04)]">
+        <h2 class="mb-4 font-head text-base font-bold text-[#152b4b]">Recent Applications</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left text-sm">
+                <thead class="border-b border-line bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-muted">
+                    <tr>
+                        <th class="px-3.5 py-2.5">Applicant</th>
+                        <th class="px-3.5 py-2.5">Job</th>
+                        <th class="px-3.5 py-2.5">Date</th>
+                        <th class="px-3.5 py-2.5">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line text-ink">
+                    @forelse ($recentApplications as $application)
+                        <tr class="transition-colors hover:bg-slate-50/60">
+                            <td class="px-3.5 py-3 font-semibold text-[#152b4b]">{{ $application->APPLICANT }}</td>
+                            <td class="px-3.5 py-3 text-muted">{{ $application->job->OCCUPATIONTITLE ?? 'N/A' }}</td>
+                            <td class="px-3.5 py-3 text-muted">{{ $application->REGISTRATIONDATE?->format('M d, Y') ?? 'N/A' }}</td>
+                            <td class="px-3.5 py-3">
+                                @if ($application->PENDINGAPPLICATION)
+                                    <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                                        Pending
+                                    </span>
+                                @else
+                                    <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                                        Reviewed
+                                    </span>
+                                @endif
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($recentApplications as $application)
-                            <tr>
-                                <td class="fw-semibold">{{ $application->APPLICANT }}</td>
-                                <td>{{ $application->job->OCCUPATIONTITLE ?? 'N/A' }}</td>
-                                <td>{{ $application->REGISTRATIONDATE?->format('M d, Y') ?? 'N/A' }}</td>
-                                <td>
-                                    @if ($application->PENDINGAPPLICATION)
-                                        <span class="badge bg-warning text-dark">Pending</span>
-                                    @else
-                                        <span class="badge bg-success">Reviewed</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-3">No applications found.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-3.5 py-6 text-center text-sm text-muted">No applications found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
