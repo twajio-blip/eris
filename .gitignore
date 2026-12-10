@@ -12,6 +12,7 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/eris-raw
 /auth.json
 /node_modules
 /public/build
