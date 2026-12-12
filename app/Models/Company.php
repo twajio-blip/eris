@@ -2,30 +2,41 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Company extends Model
+class Company extends Authenticatable
 {
     protected $table = 'tblcompany';
     protected $primaryKey = 'COMPANYID';
+
     public $timestamps = false;
 
     protected $fillable = [
         'COMPANYNAME',
         'COMPANYADDRESS',
         'COMPANYCONTACTNO',
-        'COMPANYSTATUS',
+        'COMPANYEMAIL',
+        'COMPANYPASSWORD',
         'COMPANYMISSION',
+        'COMPANYSTATUS',
     ];
 
-    public function jobs(): HasMany
+    protected $hidden = [
+        'COMPANYPASSWORD',
+    ];
+
+    public function getAuthPassword()
+    {
+        return $this->COMPANYPASSWORD;
+    }
+
+    public function jobs()
     {
         return $this->hasMany(Job::class, 'COMPANYID', 'COMPANYID');
     }
 
-    public function employees(): HasMany
+    public function scopeActive($query)
     {
-        return $this->hasMany(Employee::class, 'COMPANYID', 'COMPANYID');
+        return $query->where('COMPANYSTATUS', 'active');
     }
 }

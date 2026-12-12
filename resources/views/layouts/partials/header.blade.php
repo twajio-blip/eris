@@ -10,28 +10,59 @@
                     <i class="fa-solid fa-envelope mr-1.5 text-brand"></i> Email: info@cvadvertising.com
                 </a>
             </div>
+
             <div class="flex items-center gap-3">
-                <a href="#" class="transition hover:text-brand">
-                    <i class="fa-solid fa-lock mr-1"></i> For Employers Sign In
-                </a>
-                <span class="text-slate-300">|</span>
-                <a href="#" class="transition hover:text-brand">
-                    <i class="fa-solid fa-building mr-1"></i> Company Sign In
-                </a>
-                <span class="text-slate-300">|</span>
-                <a href="#" class="font-semibold text-brand transition hover:text-brand-dark">
-                    <i class="fa-solid fa-user-plus mr-1"></i> Create Account
-                </a>
+                @if (session()->has('applicant_id'))
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#152b4b]">
+                        <i class="fa-solid fa-user-graduate text-brand"></i>
+                        {{ session('applicant_name') }}
+                    </span>
+                    <span class="text-slate-300">|</span>
+                    <a href="{{ route('applicant.dashboard') }}" class="font-semibold text-brand transition hover:text-brand-dark">
+                        <i class="fa-solid fa-folder-open mr-1"></i> My Applications
+                    </a>
+                    <span class="text-slate-300">|</span>
+                    <form action="{{ route('applicant.logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="cursor-pointer font-semibold text-rose-600 transition hover:text-rose-700">
+                            <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+                        </button>
+                    </form>
+                @elseif (session()->has('company_id'))
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#152b4b]">
+                        <i class="fa-solid fa-building text-brand"></i>
+                        {{ session('company_name') }}
+                    </span>
+                    <span class="text-slate-300">|</span>
+                    <a href="{{ route('admin.dashboard') }}" class="font-semibold text-brand transition hover:text-brand-dark">
+                        <i class="fa-solid fa-gauge-high mr-1"></i> Employer Panel
+                    </a>
+                    <span class="text-slate-300">|</span>
+                    <form action="{{ route('company.logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="cursor-pointer font-semibold text-rose-600 transition hover:text-rose-700">
+                            <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="font-semibold text-[#152b4b] transition hover:text-brand">
+                        <i class="fa-solid fa-right-to-bracket mr-1 text-brand"></i> Sign In
+                    </a>
+                    <span class="text-slate-300">|</span>
+                    <a href="{{ route('register') }}" class="font-semibold text-brand transition hover:text-brand-dark">
+                        <i class="fa-solid fa-user-plus mr-1"></i> Create Account
+                    </a>
+                @endif
             </div>
         </div>
     </div>
 
     {{-- Main Navbar --}}
     <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex min-h-[78px] items-center justify-between">
+        <div class="flex min-h-19.5 items-center justify-between">
             {{-- Brand Logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#267df3] to-[#0753c9] text-lg text-white shadow-md shadow-brand/20">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-linear-to-br from-[#267df3] to-[#0753c9] text-lg text-white shadow-md shadow-brand/20">
                     <i class="fa-solid fa-bolt"></i>
                 </span>
                 <span class="font-head text-[22px] font-extrabold leading-none tracking-tight text-[#132b50]">
@@ -196,9 +227,36 @@
 
             {{-- Mobile Auth Buttons --}}
             <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4 lg:hidden">
-                <a href="#" class="rounded-lg px-3 py-1.5 text-xs font-bold text-[#34445d] hover:bg-slate-100">Employers Sign In</a>
-                <a href="#" class="rounded-lg px-3 py-1.5 text-xs font-bold text-[#34445d] hover:bg-slate-100">Company Sign In</a>
-                <a href="#" class="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-brand-dark">Create Account</a>
+                @if (session()->has('applicant_id'))
+                    <span class="px-3 py-1.5 text-xs font-bold text-[#152b4b]">
+                        <i class="fa-solid fa-user-graduate mr-1 text-brand"></i> {{ session('applicant_name') }}
+                    </span>
+                    <a href="{{ route('applicant.dashboard') }}" class="rounded-full bg-brand-soft px-3.5 py-1.5 text-xs font-bold text-brand">
+                        My Applications
+                    </a>
+                    <form action="{{ route('applicant.logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="rounded-full bg-rose-50 px-4 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100">
+                            Sign Out
+                        </button>
+                    </form>
+                @elseif (session()->has('company_id'))
+                    <span class="px-3 py-1.5 text-xs font-bold text-[#152b4b]">
+                        <i class="fa-solid fa-building mr-1 text-brand"></i> {{ session('company_name') }}
+                    </span>
+                    <a href="{{ route('admin.dashboard') }}" class="rounded-full bg-brand-soft px-3.5 py-1.5 text-xs font-bold text-brand">
+                        Employer Panel
+                    </a>
+                    <form action="{{ route('company.logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="rounded-full bg-rose-50 px-4 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100">
+                            Sign Out
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="rounded-lg border border-line px-3.5 py-1.5 text-xs font-bold text-[#152b4b] hover:border-brand hover:text-brand">Sign In</a>
+                    <a href="{{ route('register') }}" class="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-brand-dark">Create Account</a>
+                @endif
             </div>
         </div>
     </nav>

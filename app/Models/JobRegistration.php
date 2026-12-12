@@ -45,4 +45,15 @@ class JobRegistration extends Model
     {
         return $this->belongsTo(Applicant::class, 'APPLICANTID', 'APPLICANTID');
     }
+
+    public function attachment(): BelongsTo
+    {
+        return $this->belongsTo(AttachmentFile::class, 'FILEID', 'FILEID');
+    }
+
+    public function latestAttachment(): BelongsTo
+    {
+        return $this->belongsTo(AttachmentFile::class, 'APPLICANTID', 'USERATTACHMENTID')
+            ->orderByDesc('ID');
+    }
 }

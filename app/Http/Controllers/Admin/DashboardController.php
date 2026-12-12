@@ -16,22 +16,34 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        $companyId = session('company_id');
+
+        $jobsQuery = Job::with('company')
+            ->when($companyId, fn ($q) => $q->where('COMPANYID', $companyId));
+
+        $applicationsQuery = JobRegistration::with(['job', 'company'])
+            ->when($companyId, fn ($q) => $q->where('COMPANYID', $companyId));
+
         $counts = [
-            'companies' => Company::count(),
-            'jobs' => Job::count(),
-            'categories' => Category::count(),
-            'applicants' => Applicant::count(),
-            'employees' => Employee::count(),
-            'applications' => JobRegistration::count(),
-            'users' => ErisUser::count(),
+            'companies'    => $companyId ? 1 : Company::count(),
+            'jobs'         => (clone $jobsQuery)->count(),
+            'categories'   => Category::count(),
+            'applicants'   => $companyId
+                ? (clone $applicationsQuery)->distinct('APPLICANTID')->count('APPLICANTID')
+                : Applicant::count(),
+            'employees'    => $companyId
+                ? Employee::where('COMPANYID', $companyId)->count()
+                : Employee::count(),
+            'applications' => (clone $applicationsQuery)->count(),
+            'users'        => $companyId ? 0 : ErisUser::count(),
         ];
 
-        $recentJobs = Job::with('company')
+        $recentJobs = (clone $jobsQuery)
             ->orderByDesc('DATEPOSTED')
             ->limit(5)
             ->get();
 
-        $recentApplications = JobRegistration::with(['job', 'company'])
+        $recentApplications = (clone $applicationsQuery)
             ->orderByDesc('REGISTRATIONDATE')
             ->limit(5)
             ->get();

@@ -35,3 +35,15 @@
         text-decoration: none;
     }
 }
+
+@layer components {
+    @keyframes categoryMarquee {
+        from {
+            transform: translateX(0);
+        }
+
+        to {
+            transform: translateX(calc(-50% - 9px));
+        }
+    }
+}

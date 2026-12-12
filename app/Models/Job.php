@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,6 +19,11 @@ class Job extends Model
         'OCCUPATIONTITLE',
         'REQ_NO_EMPLOYEES',
         'SALARIES',
+        'LOCATION',
+        'IS_NEGOTIABLE',
+        'EXPERIENCE',
+        'AGE_MIN',
+        'AGE_MAX',
         'DURATION_EMPLOYEMENT',
         'QUALIFICATION_WORKEXPERIENCE',
         'JOBDESCRIPTION',
@@ -25,11 +31,18 @@ class Job extends Model
         'SECTOR_VACANCY',
         'JOBSTATUS',
         'DATEPOSTED',
+        'STARTTIME',
+        'DEADLINE',
     ];
 
     protected $casts = [
-        'DATEPOSTED' => 'datetime',
-        'SALARIES' => 'float',
+        'DATEPOSTED'    => 'datetime',
+        'STARTTIME'     => 'datetime',
+        'DEADLINE'      => 'datetime',
+        'SALARIES'      => 'float',
+        'IS_NEGOTIABLE' => 'boolean',
+        'AGE_MIN'       => 'integer',
+        'AGE_MAX'       => 'integer',
     ];
 
     public function company(): BelongsTo
@@ -40,5 +53,29 @@ class Job extends Model
     public function registrations(): HasMany
     {
         return $this->hasMany(JobRegistration::class, 'JOBID', 'JOBID');
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->STARTTIME !== null && $this->STARTTIME->isFuture();
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->DEADLINE !== null && $this->DEADLINE->isPast();
+    }
+
+    public function scopeVisibleOnPortal(Builder $query): Builder
+    {
+        return $query
+            ->where('JOBSTATUS', 'active')
+            ->where(function (Builder $q) {
+                $q->whereNull('STARTTIME')
+                  ->orWhere('STARTTIME', '<=', now());
+            })
+            ->where(function (Builder $q) {
+                $q->whereNull('DEADLINE')
+                  ->orWhere('DEADLINE', '>=', now());
+            });
     }
 }

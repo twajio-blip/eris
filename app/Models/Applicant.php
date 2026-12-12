@@ -28,6 +28,7 @@ class Applicant extends Model
         'DEGREE',
         'APPLICANTPHOTO',
         'NATIONALID',
+        'APPLICANTSTATUS',
     ];
 
     protected $hidden = [
@@ -41,5 +42,10 @@ class Applicant extends Model
     public function registrations(): HasMany
     {
         return $this->hasMany(JobRegistration::class, 'APPLICANTID', 'APPLICANTID');
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(AttachmentFile::class, 'USERATTACHMENTID', 'APPLICANTID');
     }
 }
