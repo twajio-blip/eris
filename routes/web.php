@@ -4,7 +4,9 @@ use App\Http\Controllers\Admin\AdminApplicantController;
 use App\Http\Controllers\Admin\AdminApplicationController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminLocationController;
 use App\Http\Controllers\Admin\AdminCompanyController;
+use App\Http\Controllers\Admin\AdminEventController;
 use App\Http\Controllers\Admin\AdminJobController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -106,6 +108,22 @@ Route::prefix('admin')->name('admin.')->middleware(EnsurePanelAuthenticated::cla
     Route::put('/jobs/{job}', [AdminJobController::class, 'update'])->name('jobs.update');
     Route::patch('/jobs/{job}/toggle-status', [AdminJobController::class, 'toggleStatus'])->name('jobs.toggle-status');
     Route::delete('/jobs/{job}', [AdminJobController::class, 'destroy'])->name('jobs.destroy');
+
+    // Locations (Admin Only)
+    Route::get('/locations', [AdminLocationController::class, 'index'])->name('locations.index');
+    Route::post('/locations', [AdminLocationController::class, 'store'])->name('locations.store');
+    Route::put('/locations/{location}', [AdminLocationController::class, 'update'])->name('locations.update');
+    Route::patch('/locations/{location}/toggle-status', [AdminLocationController::class, 'toggleStatus'])->name('locations.toggle-status');
+    Route::delete('/locations/{location}', [AdminLocationController::class, 'destroy'])->name('locations.destroy');
+
+    // Events & Circulars (Admin Only)
+    Route::get('/events', [AdminEventController::class, 'index'])->name('events.index');
+    Route::get('/events/create', [AdminEventController::class, 'create'])->name('events.create');
+    Route::post('/events', [AdminEventController::class, 'store'])->name('events.store');
+    Route::get('/events/{event}/edit', [AdminEventController::class, 'edit'])->name('events.edit');
+    Route::put('/events/{event}', [AdminEventController::class, 'update'])->name('events.update');
+    Route::patch('/events/{event}/toggle-status', [AdminEventController::class, 'toggleStatus'])->name('events.toggle-status');
+    Route::delete('/events/{event}', [AdminEventController::class, 'destroy'])->name('events.destroy');
 
     // Applications
     Route::get('/applications', [AdminApplicationController::class, 'index'])->name('applications.index');

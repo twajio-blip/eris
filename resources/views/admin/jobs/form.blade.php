@@ -82,13 +82,22 @@
 
             {{-- Job Location --}}
             <div>
-                <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Location</label>
-                <input type="text"
-                       name="LOCATION"
-                       value="{{ old('LOCATION', $job->LOCATION) }}"
-                       maxlength="255"
-                       placeholder="e.g. Dhaka, Bangladesh or Remote"
-                       class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">
+                <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Location *</label>
+                @php
+                    $selectedLocation = old('LOCATION', $job->LOCATION);
+                @endphp
+                <select name="LOCATION" required
+                        class="w-full rounded-xl border border-[#dce4f0] bg-white px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-brand">
+                    <option value="">Select Location</option>
+                    @foreach ($locations as $loc)
+                        <option value="{{ $loc->LOCATION }}" @selected($selectedLocation === $loc->LOCATION)>
+                            {{ $loc->LOCATION }}
+                        </option>
+                    @endforeach
+                    @if ($selectedLocation && !$locations->contains('LOCATION', $selectedLocation))
+                        <option value="{{ $selectedLocation }}" selected>{{ $selectedLocation }} (Inactive)</option>
+                    @endif
+                </select>
                 @error('LOCATION') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
 

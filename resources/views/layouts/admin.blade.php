@@ -127,6 +127,24 @@
                     </span>
                 </a>
 
+                {{-- Locations (Admin Only) --}}
+                <a href="{{ route('admin.locations.index') }}"
+                    class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs('admin.locations.*') ? 'bg-brand text-white shadow-[0_6px_16px_rgba(23,105,232,0.35)]' : 'text-[#b2c2db] hover:bg-white/[0.07] hover:text-white' }}">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-location-dot w-4 text-center"></i>
+                        <span>Locations</span>
+                    </span>
+                </a>
+
+                {{-- Events & Circulars (Admin Only) --}}
+                <a href="{{ route('admin.events.index') }}"
+                    class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs('admin.events.*') ? 'bg-brand text-white shadow-[0_6px_16px_rgba(23,105,232,0.35)]' : 'text-[#b2c2db] hover:bg-white/[0.07] hover:text-white' }}">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-calendar-days w-4 text-center"></i>
+                        <span>Events &amp; Circulars</span>
+                    </span>
+                </a>
+
                 {{-- Applicants (Admin Only) --}}
                 <a href="{{ route('admin.applicants.index') }}"
                     class="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs('admin.applicants.*') ? 'bg-brand text-white shadow-[0_6px_16px_rgba(23,105,232,0.35)]' : 'text-[#b2c2db] hover:bg-white/[0.07] hover:text-white' }}">

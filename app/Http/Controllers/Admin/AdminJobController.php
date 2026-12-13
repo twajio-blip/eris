@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Job;
+use App\Models\Location;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
 
 class AdminJobController extends Controller
 {
@@ -64,8 +66,9 @@ class AdminJobController extends Controller
 
         $companies = !$companyId ? Company::where('COMPANYSTATUS', 'active')->orderBy('COMPANYNAME')->get() : collect();
         $categories = Category::orderBy('CATEGORY')->get();
+        $locations = Location::where('STATUS', 'active')->orderBy('LOCATION')->get();
 
-        return view('admin.jobs.form', compact('job', 'companies', 'categories'));
+        return view('admin.jobs.form', compact('job', 'companies', 'categories', 'locations'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -79,7 +82,12 @@ class AdminJobController extends Controller
             'REQ_NO_EMPLOYEES'             => 'required|integer|min:1|max:999',
             'SALARIES'                     => 'required|numeric|min:0',
             'IS_NEGOTIABLE'                => 'nullable|boolean',
-            'LOCATION'                     => 'nullable|string|max:255',
+            'LOCATION'                     => [
+                'required',
+                'string',
+                'max:150',
+                Rule::exists('tbllocation', 'LOCATION')->where('STATUS', 'active'),
+            ],
             'EXPERIENCE'                   => 'nullable|string|max:255',
             'AGE_MIN'                      => 'nullable|integer|min:14|max:80',
             'AGE_MAX'                      => 'nullable|integer|min:14|max:80|gte:AGE_MIN',
@@ -116,8 +124,9 @@ class AdminJobController extends Controller
         $companyId = session('company_id');
         $companies = !$companyId ? Company::orderBy('COMPANYNAME')->get() : collect();
         $categories = Category::orderBy('CATEGORY')->get();
+        $locations = Location::where('STATUS', 'active')->orderBy('LOCATION')->get();
 
-        return view('admin.jobs.form', compact('job', 'companies', 'categories'));
+        return view('admin.jobs.form', compact('job', 'companies', 'categories', 'locations'));
     }
 
     public function update(Request $request, Job $job): RedirectResponse
@@ -133,7 +142,14 @@ class AdminJobController extends Controller
             'REQ_NO_EMPLOYEES'             => 'required|integer|min:1|max:999',
             'SALARIES'                     => 'required|numeric|min:0',
             'IS_NEGOTIABLE'                => 'nullable|boolean',
-            'LOCATION'                     => 'nullable|string|max:255',
+            'LOCATION'                     => [
+                'required',
+                'string',
+                'max:150',
+                Rule::exists('tbllocation', 'LOCATION')->where(
+                    fn ($q) => $q->where('STATUS', 'active')->orWhere('LOCATION', $job->LOCATION)
+                ),
+            ],
             'EXPERIENCE'                   => 'nullable|string|max:255',
             'AGE_MIN'                      => 'nullable|integer|min:14|max:80',
             'AGE_MAX'                      => 'nullable|integer|min:14|max:80|gte:AGE_MIN',
