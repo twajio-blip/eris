@@ -1,5 +1,5 @@
 <section class="py-[58px] md:py-[68px] lg:py-[85px]">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="container">
         {{-- Section Heading --}}
         <div class="mb-10 text-center">
             <div class="text-[11px] font-extrabold tracking-[1.8px] text-brand">

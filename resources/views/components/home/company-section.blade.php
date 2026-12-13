@@ -1,5 +1,5 @@
 <section class="relative bg-white bg-[radial-gradient(rgba(23,105,232,0.12)_1px,transparent_1px)] bg-[size:22px_22px] py-[58px] md:py-[68px] lg:py-[85px]">
-    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="relative container">
         {{-- Section Heading --}}
         <div class="mb-10 text-center">
             <div class="inline-flex items-center gap-[5px] rounded-full border border-[#dbe7ff] bg-[#eef4ff] px-[14px] py-[6px] text-[10px] font-extrabold tracking-[1.4px] text-brand">

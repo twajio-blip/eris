@@ -27,9 +27,9 @@ class ApplicantDashboardController extends Controller
 
         $stats = [
             'total'    => $registrations->count(),
-            'pending'  => $registrations->where('PENDINGAPPLICATION', 1)->count(),
-            'approved' => $registrations->filter(fn ($r) => !(bool) $r->PENDINGAPPLICATION && $r->DATETIMEAPPROVED !== null)->count(),
-            'declined' => $registrations->filter(fn ($r) => !(bool) $r->PENDINGAPPLICATION && $r->DATETIMEAPPROVED === null)->count(),
+            'pending'  => $registrations->filter(fn (JobRegistration $r) => $r->isPending())->count(),
+            'approved' => $registrations->filter(fn (JobRegistration $r) => $r->isApproved())->count(),
+            'declined' => $registrations->filter(fn (JobRegistration $r) => $r->isDeclined())->count(),
         ];
 
         return view('applicant.dashboard', compact('applicant', 'registrations', 'stats'));
@@ -43,20 +43,40 @@ class ApplicantDashboardController extends Controller
         }
 
         $validated = $request->validate([
-            'FNAME'        => 'required|string|max:90',
-            'MNAME'        => 'nullable|string|max:90',
-            'LNAME'        => 'required|string|max:90',
-            'EMAILADDRESS' => 'required|email|max:90|unique:tblapplicants,EMAILADDRESS,' . $applicant->APPLICANTID . ',APPLICANTID',
-            'CONTACTNO'    => 'required|string|max:90',
-            'SEX'          => 'required|in:Male,Female,Other',
-            'CIVILSTATUS'  => 'required|string|max:90',
-            'BIRTHDATE'    => 'required|date|before:today',
-            'BIRTHPLACE'   => 'nullable|string|max:255',
-            'DEGREE'       => 'required|string|max:255',
-            'NATIONALID'   => 'nullable|string|max:255',
-            'ADDRESS'      => 'required|string|max:255',
-            'PASS'         => 'nullable|string|min:6|max:255|confirmed',
+            'FNAME'          => 'required|string|max:90',
+            'MNAME'          => 'nullable|string|max:90',
+            'LNAME'          => 'required|string|max:90',
+            'USERNAME'       => 'required|string|max:90|unique:tblapplicants,USERNAME,' . $applicant->APPLICANTID . ',APPLICANTID',
+            'EMAILADDRESS'   => 'required|email|max:90|unique:tblapplicants,EMAILADDRESS,' . $applicant->APPLICANTID . ',APPLICANTID',
+            'CONTACTNO'      => 'required|string|max:90',
+            'SEX'            => 'required|in:Male,Female,Other',
+            'CIVILSTATUS'    => 'required|string|max:90',
+            'BIRTHDATE'      => 'required|date|before:today',
+            'BIRTHPLACE'     => 'nullable|string|max:255',
+            'DEGREE'         => 'required|string|max:255',
+            'NATIONALID'     => 'nullable|string|max:255',
+            'ADDRESS'        => 'required|string|max:255',
+            'APPLICANTPHOTO' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'remove_photo'   => 'nullable|boolean',
+            'PASS'           => 'nullable|string|min:6|max:255|confirmed',
         ]);
+
+        if ($request->boolean('remove_photo') && !empty($applicant->APPLICANTPHOTO)) {
+            $this->deleteStoredPhoto($applicant->APPLICANTPHOTO);
+            $validated['APPLICANTPHOTO'] = '';
+        }
+
+        if ($request->hasFile('APPLICANTPHOTO')) {
+            if (!empty($applicant->APPLICANTPHOTO)) {
+                $this->deleteStoredPhoto($applicant->APPLICANTPHOTO);
+            }
+            $storedPath = $request->file('APPLICANTPHOTO')->store('applicants', 'public');
+            $validated['APPLICANTPHOTO'] = 'storage/' . $storedPath;
+        } elseif (!$request->boolean('remove_photo')) {
+            unset($validated['APPLICANTPHOTO']);
+        }
+
+        unset($validated['remove_photo']);
 
         $validated['AGE'] = Carbon::parse($validated['BIRTHDATE'])->age;
         $validated['MNAME'] = $validated['MNAME'] ?? '';
@@ -85,7 +105,7 @@ class ApplicantDashboardController extends Controller
             abort(403, 'Unauthorized access to this CV.');
         }
 
-        $attachment = $application->attachment;
+        $attachment = $application->attachment ?? $application->latestAttachment;
         if (!$attachment || empty($attachment->FILE_LOCATION)) {
             return back()->withErrors(['cv' => 'No CV file attached to this application.']);
         }
@@ -96,7 +116,10 @@ class ApplicantDashboardController extends Controller
             return back()->withErrors(['cv' => 'The CV file could not be found on the server.']);
         }
 
-        return Storage::disk('public')->download($relativePath);
+        return Storage::disk('public')->download(
+            $relativePath,
+            $attachment->FILE_NAME ?: basename($relativePath)
+        );
     }
 
     private function currentApplicant(): ?Applicant
@@ -113,5 +136,14 @@ class ApplicantDashboardController extends Controller
         }
 
         return $applicant;
+    }
+
+    private function deleteStoredPhoto(string $photoPath): void
+    {
+        $relativePath = ltrim(str_replace('storage/', '', str_replace('\\', '/', $photoPath)), '/');
+
+        if ($relativePath !== '' && Storage::disk('public')->exists($relativePath)) {
+            Storage::disk('public')->delete($relativePath);
+        }
     }
 }

@@ -43,6 +43,7 @@
                 onchange="this.form.submit()"
                 class="rounded-xl border border-[#dce4f0] bg-white px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-brand">
             <option value="">All Statuses</option>
+            <option value="pending" @selected(request('status') === 'pending')>Pending Approval{{ ($pendingCount ?? 0) > 0 ? " ({$pendingCount})" : '' }}</option>
             <option value="active" @selected(request('status') === 'active')>Active</option>
             <option value="deactive" @selected(request('status') === 'deactive')>Deactive</option>
         </select>
@@ -94,6 +95,7 @@
                 @else
                     @foreach($jobs as $job)
                         @php
+                            $isPending = ($job->JOBSTATUS ?? 'active') === 'pending';
                             $isActive = ($job->JOBSTATUS ?? 'active') === 'active';
                             $isScheduled = $job->isScheduled();
                             $isExpired = $job->isExpired();
@@ -129,15 +131,32 @@
 
                             <td class="px-4 py-3.5">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <form action="{{ route('admin.jobs.toggle-status', $job) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                                title="Click to toggle status"
-                                                class="cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-bold transition {{ $isActive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200' }}">
-                                            {{ $isActive ? 'Active' : 'Deactive' }}
-                                        </button>
-                                    </form>
+                                    @if ($isPending)
+                                        <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                                            Pending Approval
+                                        </span>
+
+                                        @if (!$isCompany)
+                                            <form action="{{ route('admin.jobs.approve', $job) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        class="cursor-pointer rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white transition hover:bg-emerald-700">
+                                                    <i class="fa-solid fa-check mr-1"></i> Approve
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @else
+                                        <form action="{{ route('admin.jobs.toggle-status', $job) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                    title="Click to toggle status"
+                                                    class="cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-bold transition {{ $isActive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200' }}">
+                                                {{ $isActive ? 'Active' : 'Deactive' }}
+                                            </button>
+                                        </form>
+                                    @endif
 
                                     @if ($isScheduled)
                                         <span class="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">

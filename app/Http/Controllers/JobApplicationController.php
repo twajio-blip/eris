@@ -28,7 +28,9 @@ class JobApplicationController extends Controller
                 ->withErrors(['USERNAME' => 'Your applicant account is inactive.']);
         }
 
-        if (($job->JOBSTATUS ?? 'active') !== 'active') {
+        $job->loadMissing('company');
+
+        if (!$job->isVisibleOnPortal()) {
             return Redirect::back()->withErrors(['apply' => 'This vacancy is no longer accepting applications.']);
         }
 
@@ -58,6 +60,8 @@ class JobApplicationController extends Controller
             'FILE_LOCATION'    => 'storage/' . $storedPath,
             'USERATTACHMENTID' => $applicant->APPLICANTID,
         ]);
+
+        $attachment->update(['FILEID' => (string) $attachment->ID]);
 
         $fullName = trim($applicant->FNAME . ' ' . ($applicant->MNAME ? $applicant->MNAME . ' ' : '') . $applicant->LNAME);
 

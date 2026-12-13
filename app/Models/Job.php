@@ -65,10 +65,19 @@ class Job extends Model
         return $this->DEADLINE !== null && $this->DEADLINE->isPast();
     }
 
+    public function isVisibleOnPortal(): bool
+    {
+        return ($this->JOBSTATUS ?? 'active') === 'active'
+            && !$this->isScheduled()
+            && !$this->isExpired()
+            && ($this->company === null || $this->company->COMPANYSTATUS === 'active');
+    }
+
     public function scopeVisibleOnPortal(Builder $query): Builder
     {
         return $query
             ->where('JOBSTATUS', 'active')
+            ->whereHas('company', fn (Builder $c) => $c->where('COMPANYSTATUS', 'active'))
             ->where(function (Builder $q) {
                 $q->whereNull('STARTTIME')
                   ->orWhere('STARTTIME', '<=', now());

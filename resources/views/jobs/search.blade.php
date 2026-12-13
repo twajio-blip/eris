@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-[size:42px_42px] py-[58px] md:py-[68px] lg:py-[85px]">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="container">
         {{-- Section Heading --}}
         <div class="mb-10 text-center">
             <div class="text-[11px] font-extrabold tracking-[1.8px] text-brand">

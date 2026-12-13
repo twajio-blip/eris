@@ -1,5 +1,5 @@
 <footer id="contact" class="bg-[linear-gradient(135deg,#0b162d_0%,#0d1d3a_60%,#10254a_100%)] pb-[26px] pt-[68px] text-white">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="container">
         {{-- Main Footer Grid --}}
         <div class="grid grid-cols-2 gap-x-6 gap-y-12 pb-[46px] lg:grid-cols-12">
 

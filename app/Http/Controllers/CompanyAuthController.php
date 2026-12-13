@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
 
 class CompanyAuthController extends Controller
 {
@@ -22,10 +23,25 @@ class CompanyAuthController extends Controller
             'COMPANYNAME'      => 'required|string|max:150',
             'COMPANYEMAIL'     => 'required|email|max:150|unique:tblcompany,COMPANYEMAIL',
             'COMPANYCONTACTNO' => 'required|string|max:50',
+            'LOCATIONID'       => [
+                'required',
+                'integer',
+                Rule::exists('tbllocation', 'LOCATIONID')->where('STATUS', 'active'),
+            ],
             'COMPANYADDRESS'   => 'required|string|max:255',
             'COMPANYMISSION'   => 'nullable|string|max:1000',
+            'COMPANYLOGO'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'COMPANYPASSWORD'  => 'required|string|min:6|confirmed',
+        ], [
+            'LOCATIONID.required' => 'Please select a company location.',
+            'LOCATIONID.exists'   => 'The selected location is invalid or inactive.',
         ]);
+
+        $logoPath = null;
+        if ($request->hasFile('COMPANYLOGO')) {
+            $storedPath = $request->file('COMPANYLOGO')->store('companies', 'public');
+            $logoPath = 'storage/' . $storedPath;
+        }
 
         $autoAccept = Setting::getValue('auto_accept_companies', '0') === '1';
 
@@ -33,8 +49,10 @@ class CompanyAuthController extends Controller
             'COMPANYNAME'      => $validated['COMPANYNAME'],
             'COMPANYEMAIL'     => $validated['COMPANYEMAIL'],
             'COMPANYCONTACTNO' => $validated['COMPANYCONTACTNO'],
+            'LOCATIONID'       => $validated['LOCATIONID'],
             'COMPANYADDRESS'   => $validated['COMPANYADDRESS'],
             'COMPANYMISSION'   => $validated['COMPANYMISSION'] ?? '',
+            'COMPANYLOGO'      => $logoPath,
             'COMPANYPASSWORD'  => Hash::make($validated['COMPANYPASSWORD']),
             'COMPANYSTATUS'    => $autoAccept ? 'active' : 'pending',
         ]);

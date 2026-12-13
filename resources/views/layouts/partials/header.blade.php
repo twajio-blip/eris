@@ -58,7 +58,7 @@
     </div>
 
     {{-- Main Navbar --}}
-    <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <nav class="container">
         <div class="flex min-h-19.5 items-center justify-between">
             {{-- Brand Logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">

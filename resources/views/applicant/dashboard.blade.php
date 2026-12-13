@@ -98,8 +98,8 @@
                     @else
                         @foreach($registrations as $reg)
                             @php
-                                $isPending = (bool) $reg->PENDINGAPPLICATION;
-                                $isApproved = !$isPending && $reg->DATETIMEAPPROVED !== null;
+                                $isPending = $reg->isPending();
+                                $isApproved = $reg->isApproved();
                             @endphp
                             <tr class="hover:bg-slate-50/70">
                                 <td class="px-5 py-3.5">
@@ -161,14 +161,52 @@
     {{-- Candidate Profile Update Card --}}
     <form action="{{ route('applicant.profile.update') }}"
           method="POST"
+          enctype="multipart/form-data"
           class="rounded-2xl border border-[#e9eef6] bg-white p-6 shadow-[0_8px_24px_rgba(19,43,80,0.04)] sm:p-8">
         @csrf
         @method('PUT')
 
-        <h2 class="font-head text-base font-extrabold text-[#152b4b]">My Profile & Account Security</h2>
-        <p class="mt-0.5 text-xs text-muted">Keep your contact details and qualification current for employers.</p>
+        <h2 class="font-head text-base font-extrabold text-[#152b4b]">My Profile &amp; Account Security</h2>
+        <p class="mt-0.5 text-xs text-muted">Keep your profile photo, contact details, and qualification current for employers.</p>
 
-        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {{-- Profile Photo --}}
+        <div class="mt-6 flex flex-wrap items-center gap-4 rounded-xl border border-[#dce4f0] bg-[#fafcff] p-4">
+            <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full border border-[#dce4f0] bg-white">
+                @if (!empty($applicant->APPLICANTPHOTO))
+                    <img id="applicant_edit_photo_preview"
+                         src="{{ asset($applicant->APPLICANTPHOTO) }}"
+                         alt="{{ $applicant->FNAME }}"
+                         class="h-full w-full object-cover">
+                    <i id="applicant_edit_photo_icon" class="fa-regular fa-user hidden text-xl text-slate-400"></i>
+                @else
+                    <img id="applicant_edit_photo_preview"
+                         src=""
+                         alt="Profile photo preview"
+                         class="hidden h-full w-full object-cover">
+                    <i id="applicant_edit_photo_icon" class="fa-regular fa-user text-xl text-slate-400"></i>
+                @endif
+            </div>
+
+            <div class="min-w-0 flex-1 space-y-1.5">
+                <label class="block text-xs font-bold text-[#152b4b]">Profile Photo (Optional)</label>
+                <input type="file"
+                       name="APPLICANTPHOTO"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                       onchange="previewApplicantPhoto(this)"
+                       class="w-full cursor-pointer text-xs text-ink file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-brand hover:file:bg-blue-100">
+                <p class="text-[11px] text-muted">JPG, PNG, or WEBP up to 3 MB.</p>
+
+                @if (!empty($applicant->APPLICANTPHOTO))
+                    <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-rose-600">
+                        <input type="checkbox" name="remove_photo" value="1" class="rounded border-slate-300 text-rose-600">
+                        <span>Remove current photo</span>
+                    </label>
+                @endif
+                @error('APPLICANTPHOTO') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
                 <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">First Name *</label>
                 <input type="text" name="FNAME" value="{{ old('FNAME', $applicant->FNAME) }}" required maxlength="90"
@@ -187,6 +225,12 @@
         </div>
 
         <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Username *</label>
+                <input type="text" name="USERNAME" value="{{ old('USERNAME', $applicant->USERNAME) }}" required maxlength="90"
+                       class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">
+                @error('USERNAME') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
             <div>
                 <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Email Address *</label>
                 <input type="email" name="EMAILADDRESS" value="{{ old('EMAILADDRESS', $applicant->EMAILADDRESS) }}" required maxlength="90"
@@ -256,4 +300,22 @@
         </div>
     </form>
 </div>
+
+<script>
+    function previewApplicantPhoto(input) {
+        const preview = document.getElementById('applicant_edit_photo_preview');
+        const icon = document.getElementById('applicant_edit_photo_icon');
+        const file = input.files && input.files[0];
+        if (!file || !preview || !icon) {
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            preview.src = e.target.result;
+            preview.classList.remove('hidden');
+            icon.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
 @endsection

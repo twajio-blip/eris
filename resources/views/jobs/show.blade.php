@@ -16,7 +16,7 @@
 @endphp
 
 <section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-size-[42px_42px] py-14.5 md:py-17 lg:py-21.25">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="container">
         {{-- Back Link --}}
         <div class="mb-6">
             <a href="{{ route('jobs.index') }}"
@@ -130,7 +130,7 @@
             <div class="space-y-6 lg:col-span-4">
                 {{-- Apply for This Position Card --}}
                 @php
-                    $isJobOpen = ($job->JOBSTATUS ?? 'active') === 'active';
+                    $isJobOpen = $job->isVisibleOnPortal();
                     $applicantId = session('applicant_id');
                     $existingApplication = $applicantId
                         ? \App\Models\JobRegistration::where('JOBID', $job->JOBID)->where('APPLICANTID', $applicantId)->first()
@@ -151,8 +151,8 @@
                     @elseif ($applicantId)
                         @if ($existingApplication)
                             @php
-                                $isPending = (bool) $existingApplication->PENDINGAPPLICATION;
-                                $isApproved = !$isPending && $existingApplication->DATETIMEAPPROVED !== null;
+                                $isPending = $existingApplication->isPending();
+                                $isApproved = $existingApplication->isApproved();
                             @endphp
                             <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
                                 <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-800">

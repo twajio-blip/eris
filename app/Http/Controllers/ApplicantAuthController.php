@@ -35,9 +35,16 @@ class ApplicantAuthController extends Controller
             'BIRTHPLACE'   => 'nullable|string|max:255',
             'DEGREE'       => 'required|string|max:255',
             'NATIONALID'   => 'nullable|string|max:255',
-            'ADDRESS'      => 'required|string|max:255',
-            'PASS'         => 'required|string|min:6|max:255|confirmed',
+            'ADDRESS'        => 'required|string|max:255',
+            'APPLICANTPHOTO' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'PASS'           => 'required|string|min:6|max:255|confirmed',
         ]);
+
+        $photoPath = '';
+        if ($request->hasFile('APPLICANTPHOTO')) {
+            $storedPath = $request->file('APPLICANTPHOTO')->store('applicants', 'public');
+            $photoPath = 'storage/' . $storedPath;
+        }
 
         $applicant = Applicant::create([
             'FNAME'           => $validated['FNAME'],
@@ -54,7 +61,7 @@ class ApplicantAuthController extends Controller
             'DEGREE'          => $validated['DEGREE'],
             'NATIONALID'      => $validated['NATIONALID'] ?? '',
             'ADDRESS'         => $validated['ADDRESS'],
-            'APPLICANTPHOTO'  => '',
+            'APPLICANTPHOTO'  => $photoPath,
             'APPLICANTSTATUS' => 'active',
             'PASS'            => Hash::make($validated['PASS']),
         ]);

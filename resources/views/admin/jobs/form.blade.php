@@ -72,12 +72,23 @@
             {{-- Status --}}
             <div>
                 <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Vacancy Status *</label>
-                <select name="JOBSTATUS" required
-                        class="w-full rounded-xl border border-[#dce4f0] bg-white px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-brand">
-                    <option value="active" @selected(old('JOBSTATUS', $job->JOBSTATUS ?? 'active') === 'active')>Active (Visible on Portal)</option>
-                    <option value="deactive" @selected(old('JOBSTATUS', $job->JOBSTATUS) === 'deactive')>Deactive (Hidden)</option>
-                </select>
-                @error('JOBSTATUS') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                @if ($isCompany && (!$job->exists || $job->JOBSTATUS === 'pending'))
+                    <div class="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>Pending Admin Approval</span>
+                    </div>
+                    <p class="mt-1 text-[11px] text-muted">An administrator must approve this vacancy before it appears on the portal.</p>
+                @else
+                    <select name="JOBSTATUS" required
+                            class="w-full rounded-xl border border-[#dce4f0] bg-white px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-brand">
+                        <option value="active" @selected(old('JOBSTATUS', $job->JOBSTATUS ?? 'active') === 'active')>Active (Visible on Portal)</option>
+                        <option value="deactive" @selected(old('JOBSTATUS', $job->JOBSTATUS) === 'deactive')>Deactive (Hidden)</option>
+                        @if (!$isCompany)
+                            <option value="pending" @selected(old('JOBSTATUS', $job->JOBSTATUS) === 'pending')>Pending Approval</option>
+                        @endif
+                    </select>
+                    @error('JOBSTATUS') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                @endif
             </div>
 
             {{-- Job Location --}}

@@ -9,8 +9,8 @@
 
     $cv = $application->attachment ?? $application->latestAttachment;
 
-    $isPending = (bool) $application->PENDINGAPPLICATION;
-    $isApproved = !$isPending && $application->DATETIMEAPPROVED !== null;
+    $isPending = $application->isPending();
+    $isApproved = $application->isApproved();
     $currentDecision = $isPending ? 'pending' : ($isApproved ? 'approved' : 'rejected');
 @endphp
 
@@ -201,7 +201,7 @@
                         @error('REMARKS') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
-                    @if ($application->DATETIMEAPPROVED)
+                    @if ($isApproved)
                         <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[11px] font-semibold text-emerald-800">
                             Approved on {{ $application->DATETIMEAPPROVED->format('M d, Y h:i A') }}
                         </div>

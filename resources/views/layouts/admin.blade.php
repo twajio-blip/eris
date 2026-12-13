@@ -26,6 +26,10 @@
     ? \App\Models\Company::where('COMPANYSTATUS', 'pending')->count()
     : 0;
 
+    $pendingJobCount = !$isCompany
+    ? \App\Models\Job::where('JOBSTATUS', 'pending')->count()
+    : 0;
+
     $pendingApplicationCount = \App\Models\JobRegistration::where('PENDINGAPPLICATION', true)
     ->when($isCompany, fn ($q) => $q->where('COMPANYID', $companyId))
     ->count();
@@ -101,6 +105,11 @@
                         <i class="fa-solid fa-briefcase w-4 text-center"></i>
                         <span>{{ $isCompany ? 'My Vacancies' : 'Vacancies' }}</span>
                     </span>
+                    @if (!$isCompany && $pendingJobCount > 0)
+                    <span class="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-900">
+                        {{ $pendingJobCount }}
+                    </span>
+                    @endif
                 </a>
 
                 {{-- Applications --}}

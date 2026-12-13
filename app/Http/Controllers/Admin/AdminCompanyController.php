@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\Location;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class AdminCompanyController extends Controller
 {
@@ -15,21 +18,11 @@ class AdminCompanyController extends Controller
         $companyId = session('company_id');
 
         if ($companyId) {
-            $companies = Company::withCount('jobs')
-                ->where('COMPANYID', $companyId)
-                ->paginate(12);
+            $company = Company::with('location')
+                ->withCount('jobs')
+                ->findOrFail($companyId);
 
-            $counts = [
-                'all'      => 1,
-                'pending'  => 0,
-                'active'   => 1,
-                'inactive' => 0,
-            ];
-
-            $status = null;
-            $autoAccept = false;
-
-            return view('admin.companies.index', compact('companies', 'counts', 'status', 'autoAccept'));
+            return view('admin.companies.show', compact('company'));
         }
 
         $status = $request->query('status');
@@ -64,7 +57,12 @@ class AdminCompanyController extends Controller
     {
         abort_if(session()->has('company_id'), 403);
 
-        return view('admin.companies.form', ['company' => new Company(['COMPANYSTATUS' => 'active'])]);
+        $locations = Location::where('STATUS', 'active')->orderBy('LOCATION')->get(['LOCATIONID', 'LOCATION']);
+
+        return view('admin.companies.form', [
+            'company'   => new Company(['COMPANYSTATUS' => 'active']),
+            'locations' => $locations,
+        ]);
     }
 
     public function store(Request $request)
@@ -75,11 +73,24 @@ class AdminCompanyController extends Controller
             'COMPANYNAME'      => 'required|string|max:150',
             'COMPANYEMAIL'     => 'nullable|email|max:150|unique:tblcompany,COMPANYEMAIL',
             'COMPANYCONTACTNO' => 'required|string|max:50',
+            'LOCATIONID'       => [
+                'nullable',
+                'integer',
+                Rule::exists('tbllocation', 'LOCATIONID')->where('STATUS', 'active'),
+            ],
             'COMPANYADDRESS'   => 'required|string|max:255',
             'COMPANYMISSION'   => 'nullable|string|max:1000',
             'COMPANYSTATUS'    => 'required|in:active,inactive,pending',
+            'COMPANYLOGO'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'COMPANYPASSWORD'  => 'nullable|string|min:6',
         ]);
+
+        if ($request->hasFile('COMPANYLOGO')) {
+            $storedPath = $request->file('COMPANYLOGO')->store('companies', 'public');
+            $validated['COMPANYLOGO'] = 'storage/' . $storedPath;
+        } else {
+            unset($validated['COMPANYLOGO']);
+        }
 
         if (!empty($validated['COMPANYPASSWORD'])) {
             $validated['COMPANYPASSWORD'] = Hash::make($validated['COMPANYPASSWORD']);
@@ -98,7 +109,12 @@ class AdminCompanyController extends Controller
             abort(403);
         }
 
-        return view('admin.companies.form', compact('company'));
+        $locations = Location::where('STATUS', 'active')
+            ->when($company->LOCATIONID, fn ($q) => $q->orWhere('LOCATIONID', $company->LOCATIONID))
+            ->orderBy('LOCATION')
+            ->get(['LOCATIONID', 'LOCATION']);
+
+        return view('admin.companies.form', compact('company', 'locations'));
     }
 
     public function update(Request $request, Company $company)
@@ -113,8 +129,17 @@ class AdminCompanyController extends Controller
             'COMPANYNAME'      => 'required|string|max:150',
             'COMPANYEMAIL'     => 'nullable|email|max:150|unique:tblcompany,COMPANYEMAIL,' . $company->COMPANYID . ',COMPANYID',
             'COMPANYCONTACTNO' => 'required|string|max:50',
+            'LOCATIONID'       => [
+                $isCompany ? 'required' : 'nullable',
+                'integer',
+                Rule::exists('tbllocation', 'LOCATIONID')->where(
+                    fn ($q) => $q->where('STATUS', 'active')->orWhere('LOCATIONID', $company->LOCATIONID)
+                ),
+            ],
             'COMPANYADDRESS'   => 'required|string|max:255',
             'COMPANYMISSION'   => 'nullable|string|max:1000',
+            'COMPANYLOGO'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'remove_logo'      => 'nullable|boolean',
             'COMPANYPASSWORD'  => 'nullable|string|min:6',
         ];
 
@@ -123,6 +148,23 @@ class AdminCompanyController extends Controller
         }
 
         $validated = $request->validate($rules);
+
+        if ($request->boolean('remove_logo') && $company->COMPANYLOGO) {
+            $this->deleteStoredLogo($company->COMPANYLOGO);
+            $validated['COMPANYLOGO'] = null;
+        }
+
+        if ($request->hasFile('COMPANYLOGO')) {
+            if ($company->COMPANYLOGO) {
+                $this->deleteStoredLogo($company->COMPANYLOGO);
+            }
+            $storedPath = $request->file('COMPANYLOGO')->store('companies', 'public');
+            $validated['COMPANYLOGO'] = 'storage/' . $storedPath;
+        } elseif (!$request->boolean('remove_logo')) {
+            unset($validated['COMPANYLOGO']);
+        }
+
+        unset($validated['remove_logo']);
 
         if (!empty($validated['COMPANYPASSWORD'])) {
             $validated['COMPANYPASSWORD'] = Hash::make($validated['COMPANYPASSWORD']);
@@ -177,8 +219,21 @@ class AdminCompanyController extends Controller
     {
         abort_if(session()->has('company_id'), 403);
 
+        if ($company->COMPANYLOGO) {
+            $this->deleteStoredLogo($company->COMPANYLOGO);
+        }
+
         $company->delete();
 
         return redirect()->route('admin.companies.index')->with('success', 'Company deleted.');
+    }
+
+    private function deleteStoredLogo(string $logoPath): void
+    {
+        $relativePath = ltrim(str_replace('storage/', '', str_replace('\\', '/', $logoPath)), '/');
+
+        if ($relativePath !== '' && Storage::disk('public')->exists($relativePath)) {
+            Storage::disk('public')->delete($relativePath);
+        }
     }
 }

@@ -4,13 +4,13 @@
     <div class="pointer-events-none absolute -left-25 top-[6%] h-60 w-60 rounded-full bg-[#cfe3ff]/45 blur-xs"></div>
     <div class="pointer-events-none absolute -right-17.5 -top-15 h-80 w-80 rounded-full bg-[#d4e2ff]/55 blur-xs"></div>
 
-    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="relative container">
         <div class="grid grid-cols-1 items-center gap-y-12 lg:grid-cols-12 lg:gap-x-8">
 
             {{-- Left Column: Copy & Search --}}
             <div class="lg:col-span-7">
-                <h1 class="mb-4.5 font-head text-[clamp(42px,5vw,64px)] font-extrabold leading-[1.08] tracking-[-2.5px] text-navy motion-safe:[animation:heroFadeUp_0.6s_ease-out_both] md:tracking-[-2.8px]">
-                    Your career.<br>
+                <h1 class="mb-4.5 font-head text-[clamp(42px,5vw,64px)] font-extrabold leading-[1.08] tracking-[-2.5px] text-nevy motion-safe:[animation:heroFadeUp_0.6s_ease-out_both] md:tracking-[-2.8px]">
+                    my career.<br>
                     <span class="text-brand">Beyond a job.</span>
                 </h1>
 

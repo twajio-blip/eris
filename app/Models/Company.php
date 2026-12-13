@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Company extends Authenticatable
@@ -14,10 +15,12 @@ class Company extends Authenticatable
     protected $fillable = [
         'COMPANYNAME',
         'COMPANYADDRESS',
+        'LOCATIONID',
         'COMPANYCONTACTNO',
         'COMPANYEMAIL',
         'COMPANYPASSWORD',
         'COMPANYMISSION',
+        'COMPANYLOGO',
         'COMPANYSTATUS',
     ];
 
@@ -28,6 +31,11 @@ class Company extends Authenticatable
     public function getAuthPassword()
     {
         return $this->COMPANYPASSWORD;
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'LOCATIONID', 'LOCATIONID');
     }
 
     public function jobs()

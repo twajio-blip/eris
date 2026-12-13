@@ -12,7 +12,7 @@ class JobController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Job::with('company')->orderByDesc('DATEPOSTED');
+        $query = Job::with('company')->visibleOnPortal()->orderByDesc('DATEPOSTED');
 
         if ($request->filled('q')) {
             $term = $request->string('q')->trim();
@@ -34,7 +34,7 @@ class JobController extends Controller
 
         $jobs = $query->paginate(10)->withQueryString();
         $categories = Category::orderBy('CATEGORY')->get();
-        $companies = Company::orderBy('COMPANYNAME')->get();
+        $companies = Company::active()->orderBy('COMPANYNAME')->get();
 
         return view('jobs.index', compact('jobs', 'categories', 'companies'));
     }
@@ -43,7 +43,10 @@ class JobController extends Controller
     {
         $job->load('company');
 
+        abort_unless($job->isVisibleOnPortal(), 404);
+
         $relatedJobs = Job::with('company')
+            ->visibleOnPortal()
             ->where('CATEGORY', $job->CATEGORY)
             ->where('JOBID', '!=', $job->JOBID)
             ->orderByDesc('DATEPOSTED')
@@ -57,11 +60,11 @@ class JobController extends Controller
     {
         $mode = $request->string('mode', 'advance')->toString();
         $categories = Category::orderBy('CATEGORY')->get();
-        $companies = Company::orderBy('COMPANYNAME')->get();
+        $companies = Company::active()->orderBy('COMPANYNAME')->get();
 
         $jobs = null;
         if ($request->hasAny(['q', 'company', 'category'])) {
-            $query = Job::with('company')->orderByDesc('DATEPOSTED');
+            $query = Job::with('company')->visibleOnPortal()->orderByDesc('DATEPOSTED');
 
             if ($request->filled('q')) {
                 $term = $request->string('q')->trim();

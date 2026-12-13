@@ -103,8 +103,8 @@
                                 ? trim($applicant->FNAME . ' ' . ($applicant->MNAME ? $applicant->MNAME . ' ' : '') . $applicant->LNAME)
                                 : ($app->APPLICANT ?: 'Unknown Applicant');
 
-                            $isPending = (bool) $app->PENDINGAPPLICATION;
-                            $isApproved = !$isPending && $app->DATETIMEAPPROVED !== null;
+                            $isPending = $app->isPending();
+                            $isApproved = $app->isApproved();
                         @endphp
                         <tr class="transition-colors hover:bg-slate-50/70 {{ !$app->HVIEW ? 'bg-brand-soft/30' : '' }}">
                             <td class="px-4 py-3.5">

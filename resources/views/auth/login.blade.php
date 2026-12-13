@@ -10,153 +10,183 @@
 @section('title', 'Sign In — ERIS')
 
 @section('content')
-<div class="mx-auto max-w-xl px-4 py-12 sm:px-6">
-    @if (session('success'))
-        <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-            <i class="fa-solid fa-circle-check mr-2 text-emerald-600"></i> {{ session('success') }}
-        </div>
-    @endif
+<div class="relative flex min-h-[calc(100vh-140px)] items-center justify-center overflow-hidden bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.035)_1px,transparent_1px)] bg-[size:40px_40px] px-4 py-12 sm:px-6">
+    <div class="pointer-events-none absolute -left-24 top-10 h-64 w-64 rounded-full bg-[#dbeafe]/60 blur-2xl"></div>
+    <div class="pointer-events-none absolute -right-24 bottom-10 h-64 w-64 rounded-full bg-[#e0e7ff]/60 blur-2xl"></div>
 
-    <div id="authLoginCard"
-         data-active-role="{{ $activeRole }}"
-         class="overflow-hidden rounded-3xl border border-[#e5ecf6] bg-white shadow-[0_18px_45px_rgba(15,34,68,0.07)]">
-        {{-- Top Role Switcher Tabs --}}
-        <div class="grid grid-cols-2 border-b border-line bg-slate-50/80 p-1.5">
-            <button type="button"
-                    id="tab-btn-applicant"
-                    onclick="switchLoginRole('applicant')"
-                    class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold transition sm:text-sm">
-                <i class="fa-solid fa-user-graduate"></i>
-                <span>Job Seeker Sign In</span>
-            </button>
+    <div class="relative w-full max-w-md">
+        @if (session('success'))
+            <div class="mb-4 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-xs">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
 
-            <button type="button"
-                    id="tab-btn-company"
-                    onclick="switchLoginRole('company')"
-                    class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold transition sm:text-sm">
-                <i class="fa-solid fa-building"></i>
-                <span>Company Sign In</span>
-            </button>
-        </div>
+        <div id="authLoginCard"
+             data-active-role="{{ $activeRole }}"
+             class="overflow-hidden rounded-3xl border border-[#e4ebf5] bg-white p-6 shadow-[0_20px_50px_rgba(17,43,81,0.07)] sm:p-8">
 
-        {{-- PANEL 1: APPLICANT SIGN IN --}}
-        <div id="panel-login-applicant" class="p-6 sm:p-8">
-            <div class="mb-6 flex items-start gap-3.5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-xs">
-                    <i class="fa-solid fa-user-check"></i>
-                </span>
-                <div>
-                    <span class="inline-block rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-brand">
-                        Candidate Portal
-                    </span>
-                    <h1 class="mt-1 font-head text-lg font-extrabold text-[#152b4b]">Sign in as a Job Seeker</h1>
-                    <p class="mt-0.5 text-xs text-slate-600">
-                        Apply for open vacancies, upload your CV, and track application decisions.
+            {{-- Compact Segmented Role Switcher --}}
+            <div class="mb-6 grid grid-cols-2 rounded-2xl bg-[#f1f5fb] p-1">
+                <button type="button"
+                        id="tab-btn-applicant"
+                        onclick="switchLoginRole('applicant')"
+                        class="flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span>Job Seeker</span>
+                </button>
+
+                <button type="button"
+                        id="tab-btn-company"
+                        onclick="switchLoginRole('company')"
+                        class="flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition">
+                    <i class="fa-solid fa-building"></i>
+                    <span>Company</span>
+                </button>
+            </div>
+
+            {{-- PANEL 1: APPLICANT SIGN IN --}}
+            <div id="panel-login-applicant">
+                <div class="mb-6 text-center">
+                    <div class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-brand-soft text-base text-brand ring-1 ring-brand/15">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                    </div>
+                    <h1 class="font-head text-2xl font-extrabold tracking-tight text-navy">
+                        Welcome back
+                    </h1>
+                    <p class="mt-1 text-xs text-muted">
+                        Sign in to your <span class="font-semibold text-brand">Job Seeker</span> account to apply and track CVs.
                     </p>
                 </div>
+
+                <form action="{{ route('applicant.login.attempt') }}" method="POST" class="space-y-4">
+                    @csrf
+                    <input type="hidden" name="auth_role" value="applicant">
+
+                    <div>
+                        <label class="mb-1.5 block text-xs font-bold text-navy">Username or Email</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-user pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                            <input type="text"
+                                   id="applicant_username_input"
+                                   name="USERNAME"
+                                   value="{{ $activeRole === 'applicant' ? old('USERNAME') : '' }}"
+                                   required
+                                   @if ($activeRole === 'applicant') autofocus @endif
+                                   placeholder="you@example.com or username"
+                                   class="w-full rounded-xl border border-[#dce4f0] bg-[#fbfdff] py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10">
+                        </div>
+                        @if ($activeRole === 'applicant')
+                            @error('USERNAME') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                        @endif
+                    </div>
+
+                    <div>
+                        <label class="mb-1.5 block text-xs font-bold text-navy">Password</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                            <input type="password"
+                                   id="applicant_password_input"
+                                   name="PASS"
+                                   required
+                                   placeholder="Enter your password"
+                                   class="w-full rounded-xl border border-[#dce4f0] bg-[#fbfdff] py-2.5 pl-9 pr-10 text-sm text-ink outline-none transition focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10">
+                            <button type="button"
+                                    onclick="togglePasswordVisibility('applicant_password_input', this)"
+                                    aria-label="Toggle password visibility"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-xs text-slate-400 transition hover:text-ink">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        @if ($activeRole === 'applicant')
+                            @error('PASS') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                        @endif
+                    </div>
+
+                    <button type="submit"
+                            class="mt-1 w-full cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(23,105,232,0.24)] transition hover:bg-brand-dark">
+                        Sign In as Job Seeker
+                    </button>
+                </form>
+
+                <div class="mt-6 border-t border-line pt-4 text-center text-xs text-muted">
+                    New to ERIS?
+                    <a href="{{ route('register', ['role' => 'applicant']) }}" class="font-bold text-brand hover:underline">
+                        Create Job Seeker Account
+                    </a>
+                </div>
             </div>
 
-            <form action="{{ route('applicant.login.attempt') }}" method="POST" class="space-y-4">
-                @csrf
-                <input type="hidden" name="auth_role" value="applicant">
-
-                <div>
-                    <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Applicant Username or Email *</label>
-                    <input type="text"
-                           name="USERNAME"
-                           value="{{ $activeRole === 'applicant' ? old('USERNAME') : '' }}"
-                           required
-                           autofocus
-                           placeholder="Enter your candidate username or email"
-                           class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">
-                    @if ($activeRole === 'applicant')
-                        @error('USERNAME') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
-                    @endif
-                </div>
-
-                <div>
-                    <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Password *</label>
-                    <input type="password"
-                           name="PASS"
-                           required
-                           placeholder="Enter your password"
-                           class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">
-                    @if ($activeRole === 'applicant')
-                        @error('PASS') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
-                    @endif
-                </div>
-
-                <button type="submit"
-                        class="w-full cursor-pointer rounded-full bg-brand px-5 py-3 text-xs font-bold text-white shadow-[0_8px_18px_#1769e828] transition hover:bg-brand-dark">
-                    <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Sign In to Job Seeker Account
-                </button>
-            </form>
-
-            <div class="mt-6 border-t border-line pt-4 text-center text-xs text-muted">
-                Don't have a job seeker account yet?
-                <a href="{{ route('register', ['role' => 'applicant']) }}" class="font-bold text-brand hover:underline">
-                    Create Job Seeker Account
-                </a>
-            </div>
-        </div>
-
-        {{-- PANEL 2: COMPANY SIGN IN --}}
-        <div id="panel-login-company" class="hidden p-6 sm:p-8">
-            <div class="mb-6 flex items-start gap-3.5 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white shadow-xs">
-                    <i class="fa-solid fa-briefcase"></i>
-                </span>
-                <div>
-                    <span class="inline-block rounded-full bg-indigo-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">
-                        Employer Portal
-                    </span>
-                    <h1 class="mt-1 font-head text-lg font-extrabold text-[#152b4b]">Sign in as a Company</h1>
-                    <p class="mt-0.5 text-xs text-slate-600">
-                        Post job vacancies, review candidate CVs, and manage hiring decisions.
+            {{-- PANEL 2: COMPANY SIGN IN --}}
+            <div id="panel-login-company" class="hidden">
+                <div class="mb-6 text-center">
+                    <div class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-base text-indigo-600 ring-1 ring-indigo-200">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <h1 class="font-head text-2xl font-extrabold tracking-tight text-navy">
+                        Company Sign In
+                    </h1>
+                    <p class="mt-1 text-xs text-muted">
+                        Access your <span class="font-semibold text-indigo-600">Company</span> workspace to post jobs and review applicants.
                     </p>
                 </div>
-            </div>
 
-            <form action="{{ route('company.login.attempt') }}" method="POST" class="space-y-4">
-                @csrf
-                <input type="hidden" name="auth_role" value="company">
+                <form action="{{ route('company.login.attempt') }}" method="POST" class="space-y-4">
+                    @csrf
+                    <input type="hidden" name="auth_role" value="company">
 
-                <div>
-                    <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Company Email *</label>
-                    <input type="email"
-                           name="COMPANYEMAIL"
-                           value="{{ $activeRole === 'company' ? old('COMPANYEMAIL') : '' }}"
-                           required
-                           placeholder="hr@company.com"
-                           class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-indigo-600">
-                    @if ($activeRole === 'company')
-                        @error('COMPANYEMAIL') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
-                    @endif
+                    <div>
+                        <label class="mb-1.5 block text-xs font-bold text-navy">Company Email</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-envelope pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                            <input type="email"
+                                   id="company_email_input"
+                                   name="COMPANYEMAIL"
+                                   value="{{ $activeRole === 'company' ? old('COMPANYEMAIL') : '' }}"
+                                   required
+                                   @if ($activeRole === 'company') autofocus @endif
+                                   placeholder="hr@company.com"
+                                   class="w-full rounded-xl border border-[#dce4f0] bg-[#fbfdff] py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-3 focus:ring-indigo-600/10">
+                        </div>
+                        @if ($activeRole === 'company')
+                            @error('COMPANYEMAIL') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                        @endif
+                    </div>
+
+                    <div>
+                        <label class="mb-1.5 block text-xs font-bold text-navy">Password</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                            <input type="password"
+                                   id="company_password_input"
+                                   name="COMPANYPASSWORD"
+                                   required
+                                   placeholder="Enter your company password"
+                                   class="w-full rounded-xl border border-[#dce4f0] bg-[#fbfdff] py-2.5 pl-9 pr-10 text-sm text-ink outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-3 focus:ring-indigo-600/10">
+                            <button type="button"
+                                    onclick="togglePasswordVisibility('company_password_input', this)"
+                                    aria-label="Toggle password visibility"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-xs text-slate-400 transition hover:text-ink">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        @if ($activeRole === 'company')
+                            @error('COMPANYPASSWORD') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                        @endif
+                    </div>
+
+                    <button type="submit"
+                            class="mt-1 w-full cursor-pointer rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(79,70,229,0.24)] transition hover:bg-indigo-700">
+                        Sign In as Company
+                    </button>
+                </form>
+
+                <div class="mt-6 border-t border-line pt-4 text-center text-xs text-muted">
+                    Want to hire on ERIS?
+                    <a href="{{ route('register', ['role' => 'company']) }}" class="font-bold text-indigo-600 hover:underline">
+                        Register Your Company
+                    </a>
                 </div>
-
-                <div>
-                    <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Password *</label>
-                    <input type="password"
-                           name="COMPANYPASSWORD"
-                           required
-                           placeholder="Enter your employer password"
-                           class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-indigo-600">
-                    @if ($activeRole === 'company')
-                        @error('COMPANYPASSWORD') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
-                    @endif
-                </div>
-
-                <button type="submit"
-                        class="w-full cursor-pointer rounded-full bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-[0_8px_18px_rgba(79,70,229,0.25)] transition hover:bg-indigo-700">
-                    <i class="fa-solid fa-building-lock mr-1.5"></i> Sign In to Employer Dashboard
-                </button>
-            </form>
-
-            <div class="mt-6 border-t border-line pt-4 text-center text-xs text-muted">
-                Want to hire on ERIS?
-                <a href="{{ route('register', ['role' => 'company']) }}" class="font-bold text-indigo-600 hover:underline">
-                    Register Your Company
-                </a>
             </div>
         </div>
     </div>
@@ -172,16 +202,28 @@
         const compPanel = document.getElementById('panel-login-company');
 
         if (isApplicant) {
-            appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-xs font-extrabold text-white shadow-sm transition sm:text-sm';
-            compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold text-slate-600 hover:text-[#152b4b] transition sm:text-sm';
+            appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-extrabold text-brand shadow-xs transition';
+            compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-500 hover:text-navy transition';
             appPanel.classList.remove('hidden');
             compPanel.classList.add('hidden');
         } else {
-            compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-xs font-extrabold text-white shadow-sm transition sm:text-sm';
-            appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold text-slate-600 hover:text-[#152b4b] transition sm:text-sm';
+            compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-extrabold text-indigo-600 shadow-xs transition';
+            appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-500 hover:text-navy transition';
             compPanel.classList.remove('hidden');
             appPanel.classList.add('hidden');
         }
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (!input || !icon) {
+            return;
+        }
+
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        icon.className = showing ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
     }
 
     document.addEventListener('DOMContentLoaded', function () {

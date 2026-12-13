@@ -1,5 +1,5 @@
 <section class="bg-[#f8faff] pb-[60px] pt-[25px] md:pb-[85px]">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="container">
         @php
             $featuredJob = $latestJobs->first();
         @endphp

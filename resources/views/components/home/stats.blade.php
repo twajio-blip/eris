@@ -1,5 +1,5 @@
 <section class="border-b border-[#edf1f6] bg-white py-[27px]">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="container">
         <div class="grid grid-cols-2 gap-6 text-center md:grid-cols-4">
             <div class="border-r border-[#edf1f6] md:last:border-r-0">
                 <div class="mb-2 text-brand"><i class="fa-solid fa-briefcase"></i></div>

@@ -33,7 +33,7 @@ class AdminJobController extends Controller
         }
 
         if ($status = $request->query('status')) {
-            if (in_array($status, ['active', 'deactive'], true)) {
+            if (in_array($status, ['pending', 'active', 'deactive'], true)) {
                 $query->where('JOBSTATUS', $status);
             }
         }
@@ -42,17 +42,26 @@ class AdminJobController extends Controller
             $query->where('COMPANYID', $filterCompany);
         }
 
-        $jobs = $query->orderByDesc('DATEPOSTED')->orderByDesc('JOBID')->paginate(12)->withQueryString();
-        $companies = !$companyId ? Company::orderBy('COMPANYNAME')->get() : collect();
+        $jobs = $query
+            ->orderByRaw("CASE WHEN JOBSTATUS = 'pending' THEN 0 ELSE 1 END")
+            ->orderByDesc('DATEPOSTED')
+            ->orderByDesc('JOBID')
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('admin.jobs.index', compact('jobs', 'companies'));
+        $companies = !$companyId ? Company::orderBy('COMPANYNAME')->get() : collect();
+        $pendingCount = Job::when($companyId, fn ($q) => $q->where('COMPANYID', $companyId))
+            ->where('JOBSTATUS', 'pending')
+            ->count();
+
+        return view('admin.jobs.index', compact('jobs', 'companies', 'pendingCount'));
     }
 
     public function create()
     {
         $companyId = session('company_id');
         $job = new Job([
-            'JOBSTATUS'            => 'active',
+            'JOBSTATUS'            => $companyId ? 'pending' : 'active',
             'REQ_NO_EMPLOYEES'     => 1,
             'SALARIES'             => 0,
             'IS_NEGOTIABLE'        => false,
@@ -96,13 +105,14 @@ class AdminJobController extends Controller
             'JOBDESCRIPTION'               => 'required|string',
             'PREFEREDSEX'                  => 'required|string|max:30',
             'SECTOR_VACANCY'               => 'nullable|string',
-            'JOBSTATUS'                    => 'required|in:active,deactive',
+            'JOBSTATUS'                    => $companyId ? 'nullable' : 'required|in:active,deactive,pending',
             'STARTTIME'                    => 'nullable|date',
             'DEADLINE'                     => 'nullable|date|after_or_equal:STARTTIME',
         ]);
 
         if ($companyId) {
             $validated['COMPANYID'] = $companyId;
+            $validated['JOBSTATUS'] = 'pending';
         }
 
         $validated['IS_NEGOTIABLE'] = $request->boolean('IS_NEGOTIABLE');
@@ -113,8 +123,12 @@ class AdminJobController extends Controller
 
         Job::create($validated);
 
+        $message = $companyId
+            ? 'Vacancy submitted! It is pending admin approval before appearing on the portal.'
+            : 'Vacancy posted successfully.';
+
         return Redirect::route('admin.jobs.index')
-            ->with('success', 'Vacancy posted successfully.');
+            ->with('success', $message);
     }
 
     public function edit(Job $job)
@@ -158,13 +172,18 @@ class AdminJobController extends Controller
             'JOBDESCRIPTION'               => 'required|string',
             'PREFEREDSEX'                  => 'required|string|max:30',
             'SECTOR_VACANCY'               => 'nullable|string',
-            'JOBSTATUS'                    => 'required|in:active,deactive',
+            'JOBSTATUS'                    => ($companyId && $job->JOBSTATUS === 'pending')
+                ? 'nullable'
+                : 'required|in:active,deactive' . ($companyId ? '' : ',pending'),
             'STARTTIME'                    => 'nullable|date',
             'DEADLINE'                     => 'nullable|date|after_or_equal:STARTTIME',
         ]);
 
         if ($companyId) {
             unset($validated['COMPANYID']);
+            if ($job->JOBSTATUS === 'pending') {
+                $validated['JOBSTATUS'] = 'pending';
+            }
         }
 
         $validated['IS_NEGOTIABLE'] = $request->boolean('IS_NEGOTIABLE');
@@ -178,11 +197,26 @@ class AdminJobController extends Controller
             ->with('success', 'Vacancy updated successfully.');
     }
 
+    public function approve(Job $job): RedirectResponse
+    {
+        abort_if(session()->has('company_id'), 403, 'Only administrators can approve vacancies.');
+
+        $job->update(['JOBSTATUS' => 'active']);
+
+        return Redirect::back()->with('success', "Vacancy \"{$job->OCCUPATIONTITLE}\" has been approved and is now active.");
+    }
+
     public function toggleStatus(Job $job): RedirectResponse
     {
         $this->authorizeJob($job);
 
-        $job->JOBSTATUS = $job->JOBSTATUS === 'active' ? 'deactive' : 'active';
+        if ($job->JOBSTATUS === 'pending') {
+            abort_if(session()->has('company_id'), 403, 'Pending vacancies must be approved by an administrator first.');
+            $job->JOBSTATUS = 'active';
+        } else {
+            $job->JOBSTATUS = $job->JOBSTATUS === 'active' ? 'deactive' : 'active';
+        }
+
         $job->save();
 
         return Redirect::back()->with('success', "Vacancy status changed to {$job->JOBSTATUS}.");

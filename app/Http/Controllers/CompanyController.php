@@ -9,7 +9,8 @@ class CompanyController extends Controller
 {
     public function index(): View
     {
-        $companies = Company::withCount('jobs')
+        $companies = Company::active()
+            ->withCount(['jobs' => fn ($q) => $q->visibleOnPortal()])
             ->orderBy('COMPANYNAME')
             ->get();
 

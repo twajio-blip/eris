@@ -1,5 +1,5 @@
 <section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-[size:42px_42px] py-[58px] md:py-[68px] lg:py-[85px]">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="container">
         {{-- Section Header Row --}}
         <div class="mb-[34px] block items-end justify-between gap-[15px] min-[421px]:flex md:items-end">
             <div>

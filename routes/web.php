@@ -52,7 +52,11 @@ Route::get('/register', function () {
         return redirect()->route('admin.dashboard');
     }
 
-    return view('auth.register');
+    $locations = \App\Models\Location::where('STATUS', 'active')
+        ->orderBy('LOCATION')
+        ->get(['LOCATIONID', 'LOCATION']);
+
+    return view('auth.register', compact('locations'));
 })->name('register');
 
 // Job Seeker (Applicant) Auth & Dashboard Actions
@@ -106,6 +110,7 @@ Route::prefix('admin')->name('admin.')->middleware(EnsurePanelAuthenticated::cla
     Route::post('/jobs', [AdminJobController::class, 'store'])->name('jobs.store');
     Route::get('/jobs/{job}/edit', [AdminJobController::class, 'edit'])->name('jobs.edit');
     Route::put('/jobs/{job}', [AdminJobController::class, 'update'])->name('jobs.update');
+    Route::patch('/jobs/{job}/approve', [AdminJobController::class, 'approve'])->name('jobs.approve');
     Route::patch('/jobs/{job}/toggle-status', [AdminJobController::class, 'toggleStatus'])->name('jobs.toggle-status');
     Route::delete('/jobs/{job}', [AdminJobController::class, 'destroy'])->name('jobs.destroy');
 

@@ -31,6 +31,23 @@ class JobRegistration extends Model
         'HVIEW' => 'boolean',
     ];
 
+    public function isPending(): bool
+    {
+        return (bool) $this->PENDINGAPPLICATION;
+    }
+
+    public function isApproved(): bool
+    {
+        return !$this->isPending()
+            && $this->DATETIMEAPPROVED !== null
+            && $this->DATETIMEAPPROVED->year > 1970;
+    }
+
+    public function isDeclined(): bool
+    {
+        return !$this->isPending() && !$this->isApproved();
+    }
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'COMPANYID', 'COMPANYID');

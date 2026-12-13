@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ErisUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AdminUserController extends Controller
 {
@@ -54,6 +55,7 @@ class AdminUserController extends Controller
         ]);
 
         ErisUser::create([
+            'USERID'      => (string) Str::ulid(),
             'FULLNAME'    => $validated['FULLNAME'],
             'USERNAME'    => $validated['USERNAME'],
             'ROLE'        => $validated['ROLE'],
