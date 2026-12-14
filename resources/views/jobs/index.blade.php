@@ -100,9 +100,16 @@
                         <div class="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] bg-[#e8f1ff] font-head text-[13px] font-extrabold text-[#286bd4]">
                             {{ strtoupper(substr($job->company->COMPANYNAME ?? 'ER', 0, 2)) }}
                         </div>
-                        <span class="rounded-full border border-[#d1f2e4] bg-[#e8f8f1] px-[10px] py-1 text-[11px] font-bold text-[#15976b]">
-                            {{ $job->CATEGORY }}
-                        </span>
+                        <div class="flex flex-wrap items-center justify-end gap-1.5">
+                            @if (in_array($job->JOBID, $appliedJobIds ?? []))
+                                <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">
+                                    <i class="fa-solid fa-circle-check mr-1"></i> Already Applied
+                                </span>
+                            @endif
+                            <span class="rounded-full border border-[#d1f2e4] bg-[#e8f8f1] px-[10px] py-1 text-[11px] font-bold text-[#15976b]">
+                                {{ $job->CATEGORY }}
+                            </span>
+                        </div>
                     </div>
 
                     {{-- Job Title & Company Location --}}

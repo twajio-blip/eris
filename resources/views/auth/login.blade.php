@@ -33,7 +33,7 @@
                         onclick="switchLoginRole('applicant')"
                         class="flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition">
                     <i class="fa-solid fa-user-graduate"></i>
-                    <span>Job Seeker</span>
+                    <span>Applicant</span>
                 </button>
 
                 <button type="button"
@@ -55,7 +55,7 @@
                         Welcome back
                     </h1>
                     <p class="mt-1 text-xs text-muted">
-                        Sign in to your <span class="font-semibold text-brand">Job Seeker</span> account to apply and track CVs.
+                        Sign in to your <span class="font-semibold text-brand">Applicant</span> account to apply and track CVs.
                     </p>
                 </div>
 
@@ -105,14 +105,14 @@
 
                     <button type="submit"
                             class="mt-1 w-full cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(23,105,232,0.24)] transition hover:bg-brand-dark">
-                        Sign In as Job Seeker
+                        Sign In as Applicant
                     </button>
                 </form>
 
                 <div class="mt-6 border-t border-line pt-4 text-center text-xs text-muted">
                     New to ERIS?
                     <a href="{{ route('register', ['role' => 'applicant']) }}" class="font-bold text-brand hover:underline">
-                        Create Job Seeker Account
+                        Create Applicant Account
                     </a>
                 </div>
             </div>

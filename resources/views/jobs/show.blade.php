@@ -148,85 +148,104 @@
                             <i class="fa-solid fa-circle-info mr-1.5"></i>
                             This vacancy is currently closed and not accepting new applications.
                         </div>
-                    @elseif ($applicantId)
-                        @if ($existingApplication)
-                            @php
-                                $isPending = $existingApplication->isPending();
-                                $isApproved = $existingApplication->isApproved();
-                            @endphp
-                            <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
-                                <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-800">
-                                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                                    <span>Application Submitted</span>
-                                </div>
-                                <p class="mt-1 text-xs text-slate-600">
-                                    Applied on {{ $existingApplication->REGISTRATIONDATE?->format('M d, Y') ?? 'N/A' }} &middot;
-                                    Status:
-                                    <strong class="{{ $isPending ? 'text-amber-700' : ($isApproved ? 'text-emerald-700' : 'text-rose-700') }}">
-                                        {{ $isPending ? 'Pending Review' : ($isApproved ? 'Approved' : 'Declined') }}
-                                    </strong>
+                    @else
+                        {{-- 1. ERIS Portal Application Status / Apply Button --}}
+                        @if ($job->allowsPortalApply())
+                            @if ($applicantId)
+                                @if ($existingApplication)
+                                    @php
+                                        $isPending = $existingApplication->isPending();
+                                        $isApproved = $existingApplication->isApproved();
+                                    @endphp
+                                    <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
+                                        <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-800">
+                                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                            <span>Already Applied</span>
+                                        </div>
+                                        <p class="mt-1 text-xs text-slate-600">
+                                            Applied on {{ $existingApplication->REGISTRATIONDATE?->format('M d, Y') ?? 'N/A' }} &middot;
+                                            Status:
+                                            <strong class="{{ $isPending ? 'text-amber-700' : ($isApproved ? 'text-emerald-700' : 'text-rose-700') }}">
+                                                {{ $isPending ? 'Pending Review' : ($isApproved ? 'Approved' : 'Declined') }}
+                                            </strong>
+                                        </p>
+                                        <p class="mt-1 text-[11px] text-slate-500">
+                                            Applications are locked after submission and cannot be edited.
+                                        </p>
+                                        <a href="{{ route('applicant.dashboard') }}"
+                                           class="mt-3 inline-flex w-full items-center justify-center rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark">
+                                            View in My Applications
+                                        </a>
+                                    </div>
+                                @else
+                                    <p class="mt-1.5 text-xs leading-relaxed text-muted">
+                                        Applying as <strong class="text-[#152b4b]">{{ session('applicant_name') }}</strong>. Continue to attach your CV and write a cover letter.
+                                    </p>
+
+                                    <a href="{{ route('jobs.apply.create', $job) }}"
+                                       class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-[0_7px_16px_#1769e824] transition hover:bg-brand-dark">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                        <span>Apply Now</span>
+                                    </a>
+                                @endif
+                            @elseif (session()->has('company_id') || session()->has('admin_user_id'))
+                                <p class="mt-2 text-xs leading-relaxed text-muted">
+                                    You are currently signed in with an Employer or Admin account. Only Applicant accounts can submit applications.
                                 </p>
-                                <a href="{{ route('applicant.dashboard') }}"
-                                   class="mt-3 inline-flex w-full items-center justify-center rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark">
-                                    View in My Applications
+                                <a href="{{ route('admin.jobs.index') }}"
+                                   class="mt-3 inline-flex w-full items-center justify-center rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100">
+                                    Manage Vacancies in Panel
+                                </a>
+                            @else
+                                <p class="mt-1.5 text-xs leading-relaxed text-muted">
+                                    Sign in with your Applicant account or create one in seconds to attach your CV, write a cover letter, and apply.
+                                </p>
+
+                                <div class="mt-4 space-y-2.5">
+                                    <a href="{{ route('jobs.apply.create', $job) }}"
+                                       class="inline-flex w-full items-center justify-center rounded-full bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-[0_7px_16px_#1769e824] transition hover:bg-brand-dark">
+                                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Sign In to Apply
+                                    </a>
+                                    <a href="{{ route('register', ['role' => 'applicant']) }}"
+                                       class="inline-flex w-full items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 text-xs font-bold text-[#152b4b] transition hover:border-brand hover:text-brand">
+                                        <i class="fa-solid fa-user-plus mr-1.5 text-brand"></i> Create Applicant Account
+                                    </a>
+                                </div>
+                            @endif
+                        @endif
+
+                        {{-- 2. External Company Apply Link --}}
+                        @if (!empty($job->APPLY_URL))
+                            <div class="{{ $job->allowsPortalApply() ? 'mt-4 border-t border-line pt-4' : 'mt-3' }}">
+                                <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">
+                                    Company Career Portal
+                                </p>
+                                <a href="{{ $job->APPLY_URL }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-brand bg-white px-5 py-2.5 text-xs font-bold text-brand transition hover:bg-brand hover:text-white">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    <span>Apply on Company Website</span>
                                 </a>
                             </div>
-                        @else
-                            <p class="mt-1 text-xs leading-relaxed text-muted">
-                                Applying as <strong class="text-[#152b4b]">{{ session('applicant_name') }}</strong>. Upload your latest CV to submit your application.
-                            </p>
-
-                            <form action="{{ route('jobs.apply', $job) }}"
-                                  method="POST"
-                                  enctype="multipart/form-data"
-                                  class="mt-4 space-y-3.5">
-                                @csrf
-
-                                <div>
-                                    <label for="cv" class="mb-1.5 block text-xs font-bold text-[#152b4b]">
-                                        Attach CV / Resume (PDF, DOC, DOCX) *
-                                    </label>
-                                    <input type="file"
-                                           id="cv"
-                                           name="cv"
-                                           accept=".pdf,.doc,.docx"
-                                           required
-                                           class="w-full cursor-pointer rounded-xl border border-[#dce4f0] bg-slate-50/70 px-3 py-2 text-xs text-ink file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-brand-dark">
-                                    <span class="mt-1 block text-[11px] text-muted">Max file size: 5 MB</span>
-                                    @error('cv')
-                                        <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                                    @enderror
-                                </div>
-
-                                <button type="submit"
-                                        class="w-full cursor-pointer rounded-full bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-[0_7px_16px_#1769e824] transition hover:bg-brand-dark">
-                                    <i class="fa-solid fa-paper-plane mr-1.5"></i> Submit Application
-                                </button>
-                            </form>
                         @endif
-                    @elseif (session()->has('company_id') || session()->has('admin_user_id'))
-                        <p class="mt-2 text-xs leading-relaxed text-muted">
-                            You are currently signed in with an Employer or Admin account. Only Job Seeker accounts can submit applications.
-                        </p>
-                        <a href="{{ route('admin.jobs.index') }}"
-                           class="mt-3 inline-flex w-full items-center justify-center rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100">
-                            Manage Vacancies in Panel
-                        </a>
-                    @else
-                        <p class="mt-1.5 text-xs leading-relaxed text-muted">
-                            Sign in with your Job Seeker account or create one in seconds to attach your CV and apply.
-                        </p>
 
-                        <div class="mt-4 space-y-2.5">
-                            <a href="{{ route('login', ['role' => 'applicant']) }}"
-                               class="inline-flex w-full items-center justify-center rounded-full bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-[0_7px_16px_#1769e824] transition hover:bg-brand-dark">
-                                <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Sign In to Apply
-                            </a>
-                            <a href="{{ route('register', ['role' => 'applicant']) }}"
-                               class="inline-flex w-full items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 text-xs font-bold text-[#152b4b] transition hover:border-brand hover:text-brand">
-                                <i class="fa-solid fa-user-plus mr-1.5 text-brand"></i> Create Job Seeker Account
-                            </a>
-                        </div>
+                        {{-- 3. Apply via Email --}}
+                        @if (!empty($job->APPLY_EMAIL))
+                            <div class="{{ ($job->allowsPortalApply() || !empty($job->APPLY_URL)) ? 'mt-4 border-t border-line pt-4' : 'mt-3' }}">
+                                <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">
+                                    Apply via Email
+                                </p>
+                                <p class="mb-2.5 text-xs text-slate-600">
+                                    Send your CV directly to <strong class="text-[#152b4b] select-all">{{ $job->APPLY_EMAIL }}</strong>
+                                </p>
+                                <a href="mailto:{{ $job->APPLY_EMAIL }}?subject={{ rawurlencode('Application for ' . $job->OCCUPATIONTITLE) }}"
+                                   class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#dce4f0] bg-slate-50 px-5 py-2.5 text-xs font-bold text-[#152b4b] transition hover:border-brand hover:bg-brand-soft hover:text-brand">
+                                    <i class="fa-regular fa-envelope"></i>
+                                    <span>Send CV by Email</span>
+                                </a>
+                            </div>
+                        @endif
                     @endif
                 </div>
 

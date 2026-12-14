@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class JobRegistration extends Model
 {
     protected $table = 'tbljobregistration';
+
     protected $primaryKey = 'REGISTRATIONID';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -18,6 +20,7 @@ class JobRegistration extends Model
         'APPLICANT',
         'REGISTRATIONDATE',
         'REMARKS',
+        'COVER_LETTER',
         'FILEID',
         'PENDINGAPPLICATION',
         'HVIEW',
@@ -38,14 +41,14 @@ class JobRegistration extends Model
 
     public function isApproved(): bool
     {
-        return !$this->isPending()
+        return ! $this->isPending()
             && $this->DATETIMEAPPROVED !== null
             && $this->DATETIMEAPPROVED->year > 1970;
     }
 
     public function isDeclined(): bool
     {
-        return !$this->isPending() && !$this->isApproved();
+        return ! $this->isPending() && ! $this->isApproved();
     }
 
     public function company(): BelongsTo

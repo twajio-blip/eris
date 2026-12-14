@@ -10,7 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Job extends Model
 {
     protected $table = 'tbljob';
+
     protected $primaryKey = 'JOBID';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -30,20 +32,29 @@ class Job extends Model
         'PREFEREDSEX',
         'SECTOR_VACANCY',
         'JOBSTATUS',
+        'ALLOW_PORTAL_APPLY',
+        'APPLY_URL',
+        'APPLY_EMAIL',
         'DATEPOSTED',
         'STARTTIME',
         'DEADLINE',
     ];
 
     protected $casts = [
-        'DATEPOSTED'    => 'datetime',
-        'STARTTIME'     => 'datetime',
-        'DEADLINE'      => 'datetime',
-        'SALARIES'      => 'float',
+        'DATEPOSTED' => 'datetime',
+        'STARTTIME' => 'datetime',
+        'DEADLINE' => 'datetime',
+        'SALARIES' => 'float',
         'IS_NEGOTIABLE' => 'boolean',
-        'AGE_MIN'       => 'integer',
-        'AGE_MAX'       => 'integer',
+        'ALLOW_PORTAL_APPLY' => 'boolean',
+        'AGE_MIN' => 'integer',
+        'AGE_MAX' => 'integer',
     ];
+
+    public function allowsPortalApply(): bool
+    {
+        return $this->ALLOW_PORTAL_APPLY ?? true;
+    }
 
     public function company(): BelongsTo
     {
@@ -68,8 +79,8 @@ class Job extends Model
     public function isVisibleOnPortal(): bool
     {
         return ($this->JOBSTATUS ?? 'active') === 'active'
-            && !$this->isScheduled()
-            && !$this->isExpired()
+            && ! $this->isScheduled()
+            && ! $this->isExpired()
             && ($this->company === null || $this->company->COMPANYSTATUS === 'active');
     }
 
@@ -80,11 +91,11 @@ class Job extends Model
             ->whereHas('company', fn (Builder $c) => $c->where('COMPANYSTATUS', 'active'))
             ->where(function (Builder $q) {
                 $q->whereNull('STARTTIME')
-                  ->orWhere('STARTTIME', '<=', now());
+                    ->orWhere('STARTTIME', '<=', now());
             })
             ->where(function (Builder $q) {
                 $q->whereNull('DEADLINE')
-                  ->orWhere('DEADLINE', '>=', now());
+                    ->orWhere('DEADLINE', '>=', now());
             });
     }
 }

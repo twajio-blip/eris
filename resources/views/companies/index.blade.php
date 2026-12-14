@@ -69,11 +69,15 @@
                     $initials = strtoupper(substr($company->COMPANYNAME ?? 'ER', 0, 2));
                 @endphp
 
-                <div class="group flex h-full flex-col rounded-[16px] border border-[#e9eef6] bg-white px-6 py-[22px] shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#cfe0ff] hover:shadow-[0_18px_40px_rgba(23,70,140,0.1)]">
+                <a href="{{ route('companies.show', $company) }}" class="group flex h-full flex-col rounded-[16px] border border-[#e9eef6] bg-white px-6 py-[22px] shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-[#cfe0ff] hover:shadow-[0_18px_40px_rgba(23,70,140,0.1)]">
                     {{-- Top Row: Avatar & Open Jobs Badge --}}
                     <div class="mb-4 flex items-center justify-between gap-3">
-                        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl font-head text-sm font-extrabold text-white {{ $avatarClass }}">
-                            {{ $initials }}
+                        <div class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#e9eef6] font-head text-sm font-extrabold text-white {{ empty($company->COMPANYLOGO) ? $avatarClass : 'bg-white' }}">
+                            @if (!empty($company->COMPANYLOGO))
+                                <img src="{{ asset($company->COMPANYLOGO) }}" alt="{{ $company->COMPANYNAME }}" class="h-full w-full object-contain p-1">
+                            @else
+                                {{ $initials }}
+                            @endif
                         </div>
 
                         <span class="rounded-full border border-[#dbe7ff] bg-[#eef4ff] px-3 py-1 text-[11px] font-bold text-brand">
@@ -114,12 +118,11 @@
                             <span class="h-1.5 w-1.5 rounded-full bg-[#15976b]"></span> Verified Employer
                         </span>
 
-                        <a href="{{ route('jobs.index', ['company' => $company->COMPANYID]) }}"
-                           class="inline-flex items-center text-[12px] font-bold text-brand transition-colors hover:text-brand-dark">
-                            View Openings <i class="fa-solid fa-arrow-right ml-1"></i>
-                        </a>
+                        <span class="inline-flex items-center text-[12px] font-bold text-brand transition-colors group-hover:text-brand-dark">
+                            View Company <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </span>
                     </div>
-                </div>
+                </a>
             @empty
                 <div class="col-span-full">
                     <div class="rounded-xl bg-white p-[30px] text-center text-muted">

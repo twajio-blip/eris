@@ -23,7 +23,7 @@
                         onclick="switchRegisterRole('applicant')"
                         class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold transition sm:text-sm">
                     <i class="fa-solid fa-user-graduate"></i>
-                    <span>Create Job Seeker Account</span>
+                    <span>Create Applicant Account</span>
                 </button>
 
                 <button type="button"
@@ -56,7 +56,7 @@
                                         Candidate Account
                                     </span>
                                     <h1 class="mt-1.5 font-head text-xl font-extrabold tracking-tight text-white">
-                                        Register as a Job Seeker
+                                        Register as an Applicant
                                     </h1>
                                     <p class="mt-0.5 text-xs leading-relaxed text-blue-100">
                                         Build your candidate profile once and apply to verified employers across ERIS.
@@ -333,12 +333,12 @@
 
                     <button type="submit"
                             class="mt-2 w-full cursor-pointer rounded-xl bg-[linear-gradient(90deg,#1d5ee6_0%,#3b5bdb_100%)] px-5 py-3 text-xs font-bold text-white shadow-[0_10px_22px_rgba(29,94,230,0.28)] transition hover:opacity-95 sm:text-sm">
-                        <i class="fa-solid fa-user-plus mr-1.5"></i> Create Job Seeker Account
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> Create Applicant Account
                     </button>
                 </form>
 
                 <div class="mt-6 border-t border-line pt-4 text-center text-xs text-muted">
-                    Already have a job seeker account?
+                    Already have an applicant account?
                     <a href="{{ route('login', ['role' => 'applicant']) }}" class="font-bold text-brand hover:underline">
                         Sign In Here
                     </a>

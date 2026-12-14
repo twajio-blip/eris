@@ -15,7 +15,7 @@
             </h1>
 
             <p class="text-[14px] leading-[1.8] text-[#7d8b9e]">
-                ERIS (Employee Recruitment Information System) helps job seekers discover verified openings across industries and apply directly to employers.
+                ERIS (Employee Recruitment Information System) helps applicants discover verified openings across industries and apply directly to employers.
             </p>
 
             <ul class="my-[22px] list-none space-y-[13px] p-0">

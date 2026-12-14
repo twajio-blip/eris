@@ -27,7 +27,7 @@
             @endphp
 
             @forelse ($companies as $company)
-                <a href="{{ route('jobs.index', ['company' => $company->COMPANYID]) }}"
+                <a href="{{ route('companies.show', $company) }}"
                    class="flex flex-col rounded-[16px] border border-[#e9eef6] bg-white px-4 pb-[14px] pt-[18px] shadow-[0_8px_24px_rgba(19,43,80,0.04)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-[5px] hover:border-[#cfe0ff] hover:shadow-[0_16px_36px_rgba(23,70,140,0.1)]">
                     {{-- Company Initials Icon --}}
                     <div class="mb-[14px] grid h-[38px] w-[38px] place-items-center rounded-[10px] font-head text-[13px] font-extrabold text-white {{ $badgeThemes[$loop->index % count($badgeThemes)] }}">

@@ -46,6 +46,30 @@
             transform: translateX(calc(-50% - 9px));
         }
     }
+
+    @keyframes hiringMarquee {
+        from {
+            transform: translateX(0);
+        }
+
+        to {
+            transform: translateX(calc(-50% - 10px));
+        }
+    }
+
+    .hiring-track {
+        animation: hiringMarquee 36s linear infinite;
+    }
+
+    .hiring-marquee:hover .hiring-track {
+        animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hiring-track {
+            animation: none;
+        }
+    }
 }
 
 .container {

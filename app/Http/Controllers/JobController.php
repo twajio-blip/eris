@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Job;
+use App\Models\JobRegistration;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -36,7 +37,13 @@ class JobController extends Controller
         $categories = Category::orderBy('CATEGORY')->get();
         $companies = Company::active()->orderBy('COMPANYNAME')->get();
 
-        return view('jobs.index', compact('jobs', 'categories', 'companies'));
+        $appliedJobIds = session()->has('applicant_id')
+            ? JobRegistration::where('APPLICANTID', session('applicant_id'))
+                ->pluck('JOBID')
+                ->all()
+            : [];
+
+        return view('jobs.index', compact('jobs', 'categories', 'companies', 'appliedJobIds'));
     }
 
     public function show(Job $job): View

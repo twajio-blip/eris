@@ -26,6 +26,12 @@ class HomeController extends Controller
             ->limit(6)
             ->get();
 
+        $hiringCompanies = Company::active()
+            ->whereHas('jobs', fn ($q) => $q->visibleOnPortal())
+            ->withCount(['jobs' => fn ($q) => $q->visibleOnPortal()])
+            ->orderBy('COMPANYNAME')
+            ->get();
+
         $stats = [
             'jobs' => Job::visibleOnPortal()->count(),
             'companies' => Company::active()->count(),
@@ -33,6 +39,6 @@ class HomeController extends Controller
             'applicants' => Applicant::count(),
         ];
 
-        return view('home', compact('latestJobs', 'categories', 'companies', 'stats'));
+        return view('home', compact('latestJobs', 'categories', 'companies', 'hiringCompanies', 'stats'));
     }
 }

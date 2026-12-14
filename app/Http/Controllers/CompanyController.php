@@ -16,4 +16,23 @@ class CompanyController extends Controller
 
         return view('companies.index', compact('companies'));
     }
+
+    public function show(Company $company): View
+    {
+        abort_unless($company->COMPANYSTATUS === 'active', 404);
+
+        $company->load('location');
+
+        $totalActiveJobs = $company->jobs()->visibleOnPortal()->count();
+
+        $jobs = $company->jobs()
+            ->with('company')
+            ->visibleOnPortal()
+            ->orderByDesc('DATEPOSTED')
+            ->orderByDesc('JOBID')
+            ->limit(6)
+            ->get();
+
+        return view('companies.show', compact('company', 'jobs', 'totalActiveJobs'));
+    }
 }

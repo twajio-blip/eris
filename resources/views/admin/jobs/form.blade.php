@@ -271,6 +271,55 @@
                           class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">{{ old('JOBDESCRIPTION', $job->JOBDESCRIPTION) }}</textarea>
                 @error('JOBDESCRIPTION') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
+
+            {{-- Application Methods (Portal / External Link / Email) --}}
+            <div class="sm:col-span-2 rounded-2xl border border-[#dce4f0] bg-[#fafcff] p-4 sm:p-5">
+                <div class="mb-3">
+                    <h3 class="font-head text-sm font-extrabold text-[#152b4b]">Application Methods</h3>
+                    <p class="text-xs text-muted">Choose how applicants can apply for this vacancy. You can keep any one or all three active.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3ebf6] bg-white p-3.5">
+                        <input type="checkbox"
+                               name="ALLOW_PORTAL_APPLY"
+                               value="1"
+                               @checked((bool) old('ALLOW_PORTAL_APPLY', $job->exists ? $job->allowsPortalApply() : true))
+                               class="mt-0.5 h-4 w-4 rounded border-[#dce4f0] text-brand focus:ring-brand">
+                        <div>
+                            <span class="block text-xs font-bold text-[#152b4b]">Allow Apply via ERIS Portal</span>
+                            <span class="block text-[11px] text-muted">Shows the standard Apply button so applicants submit their CV &amp; Cover Letter directly inside ERIS. Uncheck to hide it.</span>
+                        </div>
+                    </label>
+                    @error('ALLOW_PORTAL_APPLY') <p class="text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Company External Apply Link (Optional)</label>
+                            <input type="url"
+                                   name="APPLY_URL"
+                                   value="{{ old('APPLY_URL', $job->APPLY_URL) }}"
+                                   maxlength="500"
+                                   placeholder="https://careers.company.com/apply/123"
+                                   class="w-full rounded-xl border border-[#dce4f0] bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">
+                            <p class="mt-1 text-[11px] text-muted">Shows an "Apply on Company Website" button.</p>
+                            @error('APPLY_URL') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Apply via Email (Optional)</label>
+                            <input type="email"
+                                   name="APPLY_EMAIL"
+                                   value="{{ old('APPLY_EMAIL', $job->APPLY_EMAIL) }}"
+                                   maxlength="150"
+                                   placeholder="hr@company.com"
+                                   class="w-full rounded-xl border border-[#dce4f0] bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">
+                            <p class="mt-1 text-[11px] text-muted">Instructs applicants to send their CV to this email.</p>
+                            @error('APPLY_EMAIL') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="mt-6 flex justify-end gap-2.5">

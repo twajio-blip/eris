@@ -25,10 +25,10 @@ class AdminJobController extends Controller
         if ($search = trim((string) $request->query('search'))) {
             $query->where(function ($q) use ($search) {
                 $q->where('OCCUPATIONTITLE', 'like', "%{$search}%")
-                  ->orWhere('CATEGORY', 'like', "%{$search}%")
-                  ->orWhere('LOCATION', 'like', "%{$search}%")
-                  ->orWhere('EXPERIENCE', 'like', "%{$search}%")
-                  ->orWhere('SECTOR_VACANCY', 'like', "%{$search}%");
+                    ->orWhere('CATEGORY', 'like', "%{$search}%")
+                    ->orWhere('LOCATION', 'like', "%{$search}%")
+                    ->orWhere('EXPERIENCE', 'like', "%{$search}%")
+                    ->orWhere('SECTOR_VACANCY', 'like', "%{$search}%");
             });
         }
 
@@ -38,7 +38,7 @@ class AdminJobController extends Controller
             }
         }
 
-        if (!$companyId && $filterCompany = $request->query('company_id')) {
+        if (! $companyId && $filterCompany = $request->query('company_id')) {
             $query->where('COMPANYID', $filterCompany);
         }
 
@@ -49,7 +49,7 @@ class AdminJobController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        $companies = !$companyId ? Company::orderBy('COMPANYNAME')->get() : collect();
+        $companies = ! $companyId ? Company::orderBy('COMPANYNAME')->get() : collect();
         $pendingCount = Job::when($companyId, fn ($q) => $q->where('COMPANYID', $companyId))
             ->where('JOBSTATUS', 'pending')
             ->count();
@@ -61,19 +61,20 @@ class AdminJobController extends Controller
     {
         $companyId = session('company_id');
         $job = new Job([
-            'JOBSTATUS'            => $companyId ? 'pending' : 'active',
-            'REQ_NO_EMPLOYEES'     => 1,
-            'SALARIES'             => 0,
-            'IS_NEGOTIABLE'        => false,
-            'LOCATION'             => '',
-            'EXPERIENCE'           => '',
-            'AGE_MIN'              => null,
-            'AGE_MAX'              => null,
+            'JOBSTATUS' => $companyId ? 'pending' : 'active',
+            'REQ_NO_EMPLOYEES' => 1,
+            'SALARIES' => 0,
+            'IS_NEGOTIABLE' => false,
+            'LOCATION' => '',
+            'EXPERIENCE' => '',
+            'AGE_MIN' => null,
+            'AGE_MAX' => null,
             'DURATION_EMPLOYEMENT' => 'Full-time',
-            'PREFEREDSEX'          => 'Male/Female',
+            'PREFEREDSEX' => 'Male/Female',
+            'ALLOW_PORTAL_APPLY' => true,
         ]);
 
-        $companies = !$companyId ? Company::where('COMPANYSTATUS', 'active')->orderBy('COMPANYNAME')->get() : collect();
+        $companies = ! $companyId ? Company::where('COMPANYSTATUS', 'active')->orderBy('COMPANYNAME')->get() : collect();
         $categories = Category::orderBy('CATEGORY')->get();
         $locations = Location::where('STATUS', 'active')->orderBy('LOCATION')->get();
 
@@ -85,30 +86,37 @@ class AdminJobController extends Controller
         $companyId = session('company_id');
 
         $validated = $request->validate([
-            'COMPANYID'                    => $companyId ? 'nullable' : 'required|exists:tblcompany,COMPANYID',
-            'CATEGORY'                     => 'required|string|max:250',
-            'OCCUPATIONTITLE'              => 'required|string|max:90',
-            'REQ_NO_EMPLOYEES'             => 'required|integer|min:1|max:999',
-            'SALARIES'                     => 'required|numeric|min:0',
-            'IS_NEGOTIABLE'                => 'nullable|boolean',
-            'LOCATION'                     => [
+            'COMPANYID' => $companyId ? 'nullable' : 'required|exists:tblcompany,COMPANYID',
+            'CATEGORY' => 'required|string|max:250',
+            'OCCUPATIONTITLE' => 'required|string|max:90',
+            'REQ_NO_EMPLOYEES' => 'required|integer|min:1|max:999',
+            'SALARIES' => 'required|numeric|min:0',
+            'IS_NEGOTIABLE' => 'nullable|boolean',
+            'LOCATION' => [
                 'required',
                 'string',
                 'max:150',
                 Rule::exists('tbllocation', 'LOCATION')->where('STATUS', 'active'),
             ],
-            'EXPERIENCE'                   => 'nullable|string|max:255',
-            'AGE_MIN'                      => 'nullable|integer|min:14|max:80',
-            'AGE_MAX'                      => 'nullable|integer|min:14|max:80|gte:AGE_MIN',
-            'DURATION_EMPLOYEMENT'         => 'required|string|max:90',
+            'EXPERIENCE' => 'nullable|string|max:255',
+            'AGE_MIN' => 'nullable|integer|min:14|max:80',
+            'AGE_MAX' => 'nullable|integer|min:14|max:80|gte:AGE_MIN',
+            'DURATION_EMPLOYEMENT' => 'required|string|max:90',
             'QUALIFICATION_WORKEXPERIENCE' => 'required|string',
-            'JOBDESCRIPTION'               => 'required|string',
-            'PREFEREDSEX'                  => 'required|string|max:30',
-            'SECTOR_VACANCY'               => 'nullable|string',
-            'JOBSTATUS'                    => $companyId ? 'nullable' : 'required|in:active,deactive,pending',
-            'STARTTIME'                    => 'nullable|date',
-            'DEADLINE'                     => 'nullable|date|after_or_equal:STARTTIME',
+            'JOBDESCRIPTION' => 'required|string',
+            'PREFEREDSEX' => 'required|string|max:30',
+            'SECTOR_VACANCY' => 'nullable|string',
+            'JOBSTATUS' => $companyId ? 'nullable' : 'required|in:active,deactive,pending',
+            'STARTTIME' => 'nullable|date',
+            'DEADLINE' => 'nullable|date|after_or_equal:STARTTIME',
+            'ALLOW_PORTAL_APPLY' => 'nullable|boolean',
+            'APPLY_URL' => 'nullable|url|max:500',
+            'APPLY_EMAIL' => 'nullable|email|max:150',
         ]);
+
+        if ($redirect = $this->applyMethodGuard($request, $validated)) {
+            return $redirect;
+        }
 
         if ($companyId) {
             $validated['COMPANYID'] = $companyId;
@@ -116,6 +124,9 @@ class AdminJobController extends Controller
         }
 
         $validated['IS_NEGOTIABLE'] = $request->boolean('IS_NEGOTIABLE');
+        $validated['ALLOW_PORTAL_APPLY'] = $request->boolean('ALLOW_PORTAL_APPLY');
+        $validated['APPLY_URL'] = $validated['APPLY_URL'] ?: null;
+        $validated['APPLY_EMAIL'] = $validated['APPLY_EMAIL'] ?: null;
         $validated['LOCATION'] = $validated['LOCATION'] ?? '';
         $validated['EXPERIENCE'] = $validated['EXPERIENCE'] ?? '';
         $validated['SECTOR_VACANCY'] = $validated['SECTOR_VACANCY'] ?? '';
@@ -136,7 +147,7 @@ class AdminJobController extends Controller
         $this->authorizeJob($job);
 
         $companyId = session('company_id');
-        $companies = !$companyId ? Company::orderBy('COMPANYNAME')->get() : collect();
+        $companies = ! $companyId ? Company::orderBy('COMPANYNAME')->get() : collect();
         $categories = Category::orderBy('CATEGORY')->get();
         $locations = Location::where('STATUS', 'active')->orderBy('LOCATION')->get();
 
@@ -150,13 +161,13 @@ class AdminJobController extends Controller
         $companyId = session('company_id');
 
         $validated = $request->validate([
-            'COMPANYID'                    => $companyId ? 'nullable' : 'required|exists:tblcompany,COMPANYID',
-            'CATEGORY'                     => 'required|string|max:250',
-            'OCCUPATIONTITLE'              => 'required|string|max:90',
-            'REQ_NO_EMPLOYEES'             => 'required|integer|min:1|max:999',
-            'SALARIES'                     => 'required|numeric|min:0',
-            'IS_NEGOTIABLE'                => 'nullable|boolean',
-            'LOCATION'                     => [
+            'COMPANYID' => $companyId ? 'nullable' : 'required|exists:tblcompany,COMPANYID',
+            'CATEGORY' => 'required|string|max:250',
+            'OCCUPATIONTITLE' => 'required|string|max:90',
+            'REQ_NO_EMPLOYEES' => 'required|integer|min:1|max:999',
+            'SALARIES' => 'required|numeric|min:0',
+            'IS_NEGOTIABLE' => 'nullable|boolean',
+            'LOCATION' => [
                 'required',
                 'string',
                 'max:150',
@@ -164,20 +175,27 @@ class AdminJobController extends Controller
                     fn ($q) => $q->where('STATUS', 'active')->orWhere('LOCATION', $job->LOCATION)
                 ),
             ],
-            'EXPERIENCE'                   => 'nullable|string|max:255',
-            'AGE_MIN'                      => 'nullable|integer|min:14|max:80',
-            'AGE_MAX'                      => 'nullable|integer|min:14|max:80|gte:AGE_MIN',
-            'DURATION_EMPLOYEMENT'         => 'required|string|max:90',
+            'EXPERIENCE' => 'nullable|string|max:255',
+            'AGE_MIN' => 'nullable|integer|min:14|max:80',
+            'AGE_MAX' => 'nullable|integer|min:14|max:80|gte:AGE_MIN',
+            'DURATION_EMPLOYEMENT' => 'required|string|max:90',
             'QUALIFICATION_WORKEXPERIENCE' => 'required|string',
-            'JOBDESCRIPTION'               => 'required|string',
-            'PREFEREDSEX'                  => 'required|string|max:30',
-            'SECTOR_VACANCY'               => 'nullable|string',
-            'JOBSTATUS'                    => ($companyId && $job->JOBSTATUS === 'pending')
+            'JOBDESCRIPTION' => 'required|string',
+            'PREFEREDSEX' => 'required|string|max:30',
+            'SECTOR_VACANCY' => 'nullable|string',
+            'JOBSTATUS' => ($companyId && $job->JOBSTATUS === 'pending')
                 ? 'nullable'
-                : 'required|in:active,deactive' . ($companyId ? '' : ',pending'),
-            'STARTTIME'                    => 'nullable|date',
-            'DEADLINE'                     => 'nullable|date|after_or_equal:STARTTIME',
+                : 'required|in:active,deactive'.($companyId ? '' : ',pending'),
+            'STARTTIME' => 'nullable|date',
+            'DEADLINE' => 'nullable|date|after_or_equal:STARTTIME',
+            'ALLOW_PORTAL_APPLY' => 'nullable|boolean',
+            'APPLY_URL' => 'nullable|url|max:500',
+            'APPLY_EMAIL' => 'nullable|email|max:150',
         ]);
+
+        if ($redirect = $this->applyMethodGuard($request, $validated)) {
+            return $redirect;
+        }
 
         if ($companyId) {
             unset($validated['COMPANYID']);
@@ -187,6 +205,9 @@ class AdminJobController extends Controller
         }
 
         $validated['IS_NEGOTIABLE'] = $request->boolean('IS_NEGOTIABLE');
+        $validated['ALLOW_PORTAL_APPLY'] = $request->boolean('ALLOW_PORTAL_APPLY');
+        $validated['APPLY_URL'] = $validated['APPLY_URL'] ?: null;
+        $validated['APPLY_EMAIL'] = $validated['APPLY_EMAIL'] ?: null;
         $validated['LOCATION'] = $validated['LOCATION'] ?? '';
         $validated['EXPERIENCE'] = $validated['EXPERIENCE'] ?? '';
         $validated['SECTOR_VACANCY'] = $validated['SECTOR_VACANCY'] ?? '';
@@ -230,6 +251,23 @@ class AdminJobController extends Controller
 
         return Redirect::route('admin.jobs.index')
             ->with('success', 'Vacancy deleted successfully.');
+    }
+
+    private function applyMethodGuard(Request $request, array $validated): ?RedirectResponse
+    {
+        $hasPortal = $request->boolean('ALLOW_PORTAL_APPLY');
+        $hasUrl = filled($validated['APPLY_URL'] ?? null);
+        $hasEmail = filled($validated['APPLY_EMAIL'] ?? null);
+
+        if (! $hasPortal && ! $hasUrl && ! $hasEmail) {
+            return Redirect::back()
+                ->withInput()
+                ->withErrors([
+                    'ALLOW_PORTAL_APPLY' => 'Please enable at least one application method (ERIS Portal Apply, Company Apply Link, or Email).',
+                ]);
+        }
+
+        return null;
     }
 
     private function authorizeJob(Job $job): void
