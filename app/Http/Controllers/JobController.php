@@ -33,6 +33,10 @@ class JobController extends Controller
             $query->where('COMPANYID', $request->integer('company'));
         }
 
+        if ($request->filled('location')) {
+            $query->where('LOCATION', $request->string('location')->trim());
+        }
+
         $jobs = $query->paginate(10)->withQueryString();
         $categories = Category::orderBy('CATEGORY')->get();
         $companies = Company::active()->orderBy('COMPANYNAME')->get();

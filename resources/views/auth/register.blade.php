@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @php
     $activeRole = old('auth_role', request('role', 'applicant'));
@@ -8,20 +8,23 @@
 @endphp
 
 @section('title', 'Create Account — ERIS')
+@section('auth_hero_title')
+    Land on the right role with <span class="text-[#5ee0ff]">ERIS</span>
+@endsection
+@section('auth_hero_subtitle', 'Create your Applicant or Company account in minutes and connect directly with verified opportunities.')
 
 @section('content')
-<div class="min-h-[calc(100vh-140px)] bg-[radial-gradient(circle_at_top,#eef4ff_0%,#f8faff_45%,#ffffff_100%)] px-4 py-10 sm:px-6 sm:py-12">
-    <div class="mx-auto max-w-3xl">
-        <div id="authRegisterCard"
-             data-active-role="{{ $activeRole }}"
-             class="overflow-hidden rounded-3xl border border-[#e5ecf6] bg-white shadow-[0_22px_55px_rgba(15,34,68,0.08)]">
+<div class="mx-auto w-full max-w-2xl">
+    <div id="authRegisterCard"
+         data-active-role="{{ $activeRole }}"
+         class="w-full py-2">
 
             {{-- Top Role Switcher Tabs --}}
-            <div class="grid grid-cols-2 gap-1.5 border-b border-line bg-slate-50/90 p-2">
+            <div class="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#dce4f0] bg-white/75 p-1.5">
                 <button type="button"
                         id="reg-tab-applicant"
                         onclick="switchRegisterRole('applicant')"
-                        class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold transition sm:text-sm">
+                        class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm">
                     <i class="fa-solid fa-user-graduate"></i>
                     <span>Create Applicant Account</span>
                 </button>
@@ -29,139 +32,51 @@
                 <button type="button"
                         id="reg-tab-company"
                         onclick="switchRegisterRole('company')"
-                        class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold transition sm:text-sm">
+                        class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm">
                     <i class="fa-solid fa-building"></i>
                     <span>Register a Company</span>
                 </button>
             </div>
 
+            <div>
+                @include('auth.partials.social-buttons', ['actionLabel' => 'Create account'])
+            </div>
+
             {{-- PANEL 1: JOB SEEKER (APPLICANT) REGISTRATION --}}
-            <div id="panel-reg-applicant" class="p-6 sm:p-8">
-                <form action="{{ route('applicant.register.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div id="panel-reg-applicant" class="pb-4">
+                <form action="{{ route('applicant.register.store') }}" method="POST" class="space-y-3">
                     @csrf
                     <input type="hidden" name="auth_role" value="applicant">
 
-                    {{-- Candidate Gradient Banner with Profile Photo Upload --}}
-                    <div class="relative mb-6 overflow-hidden rounded-2xl bg-[linear-gradient(120deg,#1a63e8_0%,#2d57df_55%,#4349d8_100%)] p-5 text-white shadow-[0_12px_28px_rgba(26,99,232,0.22)] sm:p-6">
-                        <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10"></div>
-                        <div class="pointer-events-none absolute right-12 -bottom-12 h-32 w-32 rounded-full bg-white/10"></div>
+                    <div class="mb-2">
+                        <h1 class="font-head text-xl font-extrabold tracking-tight text-navy">
+                            Create Applicant Account
+                        </h1>
+                        <p class="mt-0.5 text-xs text-muted">
+                            Sign up in seconds — you can complete your full profile &amp; CV from your dashboard.
+                        </p>
+                    </div>
 
-                        <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex items-start gap-3.5">
-                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-lg text-[#1d5ee6] shadow-sm">
-                                    <i class="fa-solid fa-id-card-clip"></i>
-                                </span>
-                                <div>
-                                    <span class="inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
-                                        Candidate Account
-                                    </span>
-                                    <h1 class="mt-1.5 font-head text-xl font-extrabold tracking-tight text-white">
-                                        Register as an Applicant
-                                    </h1>
-                                    <p class="mt-0.5 text-xs leading-relaxed text-blue-100">
-                                        Build your candidate profile once and apply to verified employers across ERIS.
-                                    </p>
-                                </div>
-                            </div>
-
-                            {{-- Profile Photo Upload Trigger --}}
-                            <label for="applicant_photo_input"
-                                   class="group flex shrink-0 cursor-pointer flex-col items-center gap-1.5 self-start sm:self-center">
-                                <div class="relative grid h-14 w-14 place-items-center overflow-hidden rounded-full border-2 border-dashed border-white/60 bg-white/15 text-white transition group-hover:border-white group-hover:bg-white/25">
-                                    <img id="applicant_photo_preview" src="" alt="Profile preview" class="hidden h-full w-full object-cover">
-                                    <i id="applicant_photo_icon" class="fa-solid fa-plus text-sm"></i>
-                                </div>
-                                <span class="text-center text-[10px] font-semibold leading-tight text-blue-100 group-hover:text-white">
-                                    Upload Profile Photo<br><span class="opacity-80">(Optional)</span>
-                                </span>
-                                <input type="file"
-                                       id="applicant_photo_input"
-                                       name="APPLICANTPHOTO"
-                                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                                       onchange="previewUploadImage(this, 'applicant_photo_preview', 'applicant_photo_icon')"
-                                       class="sr-only">
-                            </label>
+                    {{-- Username --}}
+                    <div>
+                        <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Username *</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-at pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                            <input type="text"
+                                   name="USERNAME"
+                                   value="{{ $activeRole === 'applicant' ? old('USERNAME') : '' }}"
+                                   required
+                                   maxlength="90"
+                                   placeholder="Choose a unique username"
+                                   class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
                         </div>
-
                         @if ($activeRole === 'applicant')
-                            @error('APPLICANTPHOTO')
-                                <p class="relative mt-2 rounded-lg bg-rose-500/20 px-3 py-1 text-xs font-semibold text-white">{{ $message }}</p>
-                            @enderror
+                            @error('USERNAME') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         @endif
                     </div>
 
-                    {{-- Name Row --}}
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">First Name *</label>
-                            <div class="relative">
-                                <i class="fa-regular fa-user pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <input type="text"
-                                       name="FNAME"
-                                       value="{{ $activeRole === 'applicant' ? old('FNAME') : '' }}"
-                                       required
-                                       maxlength="90"
-                                       placeholder="e.g. Wajio"
-                                       class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('FNAME') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Middle Name</label>
-                            <div class="relative">
-                                <i class="fa-regular fa-user pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <input type="text"
-                                       name="MNAME"
-                                       value="{{ $activeRole === 'applicant' ? old('MNAME') : '' }}"
-                                       maxlength="90"
-                                       placeholder="Optional"
-                                       class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('MNAME') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Last Name *</label>
-                            <div class="relative">
-                                <i class="fa-regular fa-user pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <input type="text"
-                                       name="LNAME"
-                                       value="{{ $activeRole === 'applicant' ? old('LNAME') : '' }}"
-                                       required
-                                       maxlength="90"
-                                       placeholder="e.g. Tausif"
-                                       class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('LNAME') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Details 2-Col Grid --}}
+                    {{-- Email & Phone --}}
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Username *</label>
-                            <div class="relative">
-                                <i class="fa-solid fa-at pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <input type="text"
-                                       name="USERNAME"
-                                       value="{{ $activeRole === 'applicant' ? old('USERNAME') : '' }}"
-                                       required
-                                       maxlength="90"
-                                       placeholder="Choose a unique username"
-                                       class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('USERNAME') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-
                         <div>
                             <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Email Address *</label>
                             <div class="relative">
@@ -195,108 +110,6 @@
                                 @error('CONTACTNO') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                             @endif
                         </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Date of Birth *</label>
-                            <div class="relative">
-                                <i class="fa-regular fa-calendar pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <input type="date"
-                                       name="BIRTHDATE"
-                                       value="{{ $activeRole === 'applicant' ? old('BIRTHDATE') : '' }}"
-                                       required
-                                       class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('BIRTHDATE') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Gender *</label>
-                            <div class="relative">
-                                <i class="fa-solid fa-venus-mars pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <select name="SEX"
-                                        required
-                                        class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                                    <option value="">Select Gender</option>
-                                    <option value="Male" @selected($activeRole === 'applicant' && old('SEX') === 'Male')>Male</option>
-                                    <option value="Female" @selected($activeRole === 'applicant' && old('SEX') === 'Female')>Female</option>
-                                    <option value="Other" @selected($activeRole === 'applicant' && old('SEX') === 'Other')>Other</option>
-                                </select>
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('SEX') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Civil Status *</label>
-                            <div class="relative">
-                                <i class="fa-solid fa-user-check pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <select name="CIVILSTATUS"
-                                        required
-                                        class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                                    <option value="">Select Status</option>
-                                    <option value="Single" @selected($activeRole === 'applicant' && old('CIVILSTATUS') === 'Single')>Single</option>
-                                    <option value="Married" @selected($activeRole === 'applicant' && old('CIVILSTATUS') === 'Married')>Married</option>
-                                    <option value="Widowed" @selected($activeRole === 'applicant' && old('CIVILSTATUS') === 'Widowed')>Widowed</option>
-                                </select>
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('CIVILSTATUS') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Highest Qualification / Degree *</label>
-                            <div class="relative">
-                                <i class="fa-solid fa-graduation-cap pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <input type="text"
-                                       name="DEGREE"
-                                       value="{{ $activeRole === 'applicant' ? old('DEGREE') : '' }}"
-                                       required
-                                       maxlength="255"
-                                       placeholder="e.g. B.Sc. in CSE"
-                                       class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('DEGREE') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">National ID (Optional)</label>
-                            <div class="relative">
-                                <i class="fa-regular fa-id-card pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                                <input type="text"
-                                       name="NATIONALID"
-                                       value="{{ $activeRole === 'applicant' ? old('NATIONALID') : '' }}"
-                                       maxlength="255"
-                                       placeholder="NID / Passport number"
-                                       class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                            </div>
-                            @if ($activeRole === 'applicant')
-                                @error('NATIONALID') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Present Address --}}
-                    <div>
-                        <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Present Address *</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-location-dot pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                            <input type="text"
-                                   name="ADDRESS"
-                                   value="{{ $activeRole === 'applicant' ? old('ADDRESS') : '' }}"
-                                   required
-                                   maxlength="255"
-                                   placeholder="Street, City, District"
-                                   class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-brand">
-                        </div>
-                        @if ($activeRole === 'applicant')
-                            @error('ADDRESS') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        @endif
                     </div>
 
                     {{-- Passwords --}}
@@ -346,43 +159,37 @@
             </div>
 
             {{-- PANEL 2: COMPANY (EMPLOYER) REGISTRATION --}}
-            <div id="panel-reg-company" class="hidden p-6 sm:p-8">
-                <form action="{{ route('company.register.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div id="panel-reg-company" class="hidden pb-4">
+                <form action="{{ route('company.register.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                     @csrf
                     <input type="hidden" name="auth_role" value="company">
 
-                    {{-- Employer Gradient Banner with Company Logo Upload --}}
-                    <div class="relative mb-6 overflow-hidden rounded-2xl bg-[linear-gradient(120deg,#4338ca_0%,#5b32d4_55%,#7c3aed_100%)] p-5 text-white shadow-[0_12px_28px_rgba(91,50,212,0.25)] sm:p-6">
-                        <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10"></div>
-                        <div class="pointer-events-none absolute right-16 -bottom-12 h-32 w-32 rounded-full bg-white/10"></div>
-
-                        <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex items-start gap-3.5">
-                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-lg text-[#5b32d4] shadow-sm">
+                    {{-- Compact Employer Banner with Company Logo Upload --}}
+                    <div class="relative mb-3 overflow-hidden rounded-2xl bg-[linear-gradient(120deg,#4338ca_0%,#5b32d4_55%,#7c3aed_100%)] p-3.5 text-white shadow-[0_10px_24px_rgba(91,50,212,0.22)]">
+                        <div class="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-sm text-[#5b32d4] shadow-sm">
                                     <i class="fa-solid fa-building"></i>
                                 </span>
                                 <div>
-                                    <span class="inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
-                                        Employer Account
-                                    </span>
-                                    <h1 class="mt-1.5 font-head text-xl font-extrabold tracking-tight text-white">
+                                    <h1 class="font-head text-base font-extrabold tracking-tight text-white">
                                         Register Your Company
                                     </h1>
-                                    <p class="mt-0.5 text-xs leading-relaxed text-indigo-100">
-                                        Create an employer workspace to publish vacancies and review incoming applicants.
+                                    <p class="text-[11px] text-indigo-100">
+                                        Create an employer workspace to publish vacancies.
                                     </p>
                                 </div>
                             </div>
 
                             {{-- Company Logo Upload Trigger --}}
                             <label for="company_logo_input"
-                                   class="group flex shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/55 bg-white/15 px-3.5 py-2.5 text-center text-white transition hover:border-white hover:bg-white/25 self-start sm:self-center">
-                                <div class="mb-1 grid h-8 w-8 place-items-center overflow-hidden rounded-lg bg-white/15">
+                                   class="group flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-white/55 bg-white/15 px-3 py-1.5 text-white transition hover:border-white hover:bg-white/25 self-start sm:self-center">
+                                <div class="grid h-7 w-7 place-items-center overflow-hidden rounded-lg bg-white/15">
                                     <img id="company_logo_preview" src="" alt="Logo preview" class="hidden h-full w-full object-cover">
-                                    <i id="company_logo_icon" class="fa-solid fa-arrow-up-from-bracket text-xs"></i>
+                                    <i id="company_logo_icon" class="fa-solid fa-arrow-up-from-bracket text-[11px]"></i>
                                 </div>
                                 <span class="text-[10px] font-semibold leading-tight text-indigo-100 group-hover:text-white">
-                                    Upload Company Logo<br><span class="opacity-80">(Optional)</span>
+                                    Upload Logo (Optional)
                                 </span>
                                 <input type="file"
                                        id="company_logo_input"
@@ -495,22 +302,6 @@
                         </div>
                     </div>
 
-                    {{-- Company Mission --}}
-                    <div>
-                        <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Company Mission / About (Optional)</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-pen pointer-events-none absolute left-3.5 top-3.5 text-xs text-slate-400"></i>
-                            <textarea name="COMPANYMISSION"
-                                      rows="2"
-                                      maxlength="1000"
-                                      placeholder="Briefly describe what your company builds or does..."
-                                      class="w-full rounded-xl border border-[#dce4f0] bg-white py-2.5 pl-9 pr-3.5 text-sm text-ink outline-none transition focus:border-indigo-600">{{ $activeRole === 'company' ? old('COMPANYMISSION') : '' }}</textarea>
-                        </div>
-                        @if ($activeRole === 'company')
-                            @error('COMPANYMISSION') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        @endif
-                    </div>
-
                     {{-- Passwords --}}
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
@@ -558,7 +349,6 @@
             </div>
         </div>
     </div>
-</div>
 
 <script>
     function switchRegisterRole(role) {
@@ -568,17 +358,20 @@
         const compBtn = document.getElementById('reg-tab-company');
         const appPanel = document.getElementById('panel-reg-applicant');
         const compPanel = document.getElementById('panel-reg-company');
+        const companyBg = document.getElementById('authBrandBgCompany');
 
         if (isApplicant) {
-            appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(90deg,#1d5ee6_0%,#3b5bdb_100%)] px-4 py-3 text-xs font-extrabold text-white shadow-sm transition sm:text-sm';
-            compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold text-slate-600 hover:text-[#152b4b] transition sm:text-sm';
+            appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(90deg,#1d5ee6_0%,#3b5bdb_100%)] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition sm:text-sm';
+            compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold text-slate-600 hover:text-[#152b4b] transition sm:text-sm';
             appPanel.classList.remove('hidden');
             compPanel.classList.add('hidden');
+            companyBg?.classList.add('opacity-0');
         } else {
-            compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(90deg,#4338ca_0%,#7c3aed_100%)] px-4 py-3 text-xs font-extrabold text-white shadow-sm transition sm:text-sm';
-            appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-extrabold text-slate-600 hover:text-[#152b4b] transition sm:text-sm';
+            compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(90deg,#4338ca_0%,#7c3aed_100%)] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition sm:text-sm';
+            appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold text-slate-600 hover:text-[#152b4b] transition sm:text-sm';
             compPanel.classList.remove('hidden');
             appPanel.classList.add('hidden');
+            companyBg?.classList.remove('opacity-0');
         }
     }
 

@@ -23,45 +23,28 @@ class ApplicantAuthController extends Controller
     public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'FNAME'        => 'required|string|max:90',
-            'MNAME'        => 'nullable|string|max:90',
-            'LNAME'        => 'required|string|max:90',
             'USERNAME'     => 'required|string|max:90|unique:tblapplicants,USERNAME',
             'EMAILADDRESS' => 'required|email|max:90|unique:tblapplicants,EMAILADDRESS',
             'CONTACTNO'    => 'required|string|max:90',
-            'SEX'          => 'required|in:Male,Female,Other',
-            'CIVILSTATUS'  => 'required|string|max:90',
-            'BIRTHDATE'    => 'required|date|before:today',
-            'BIRTHPLACE'   => 'nullable|string|max:255',
-            'DEGREE'       => 'required|string|max:255',
-            'NATIONALID'   => 'nullable|string|max:255',
-            'ADDRESS'        => 'required|string|max:255',
-            'APPLICANTPHOTO' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
-            'PASS'           => 'required|string|min:6|max:255|confirmed',
+            'PASS'         => 'required|string|min:6|max:255|confirmed',
         ]);
 
-        $photoPath = '';
-        if ($request->hasFile('APPLICANTPHOTO')) {
-            $storedPath = $request->file('APPLICANTPHOTO')->store('applicants', 'public');
-            $photoPath = 'storage/' . $storedPath;
-        }
-
         $applicant = Applicant::create([
-            'FNAME'           => $validated['FNAME'],
-            'MNAME'           => $validated['MNAME'] ?? '',
-            'LNAME'           => $validated['LNAME'],
+            'FNAME'           => '',
+            'MNAME'           => '',
+            'LNAME'           => '',
             'USERNAME'        => $validated['USERNAME'],
             'EMAILADDRESS'    => $validated['EMAILADDRESS'],
             'CONTACTNO'       => $validated['CONTACTNO'],
-            'SEX'             => $validated['SEX'],
-            'CIVILSTATUS'     => $validated['CIVILSTATUS'],
-            'BIRTHDATE'       => $validated['BIRTHDATE'],
-            'BIRTHPLACE'      => $validated['BIRTHPLACE'] ?? '',
-            'AGE'             => Carbon::parse($validated['BIRTHDATE'])->age,
-            'DEGREE'          => $validated['DEGREE'],
-            'NATIONALID'      => $validated['NATIONALID'] ?? '',
-            'ADDRESS'         => $validated['ADDRESS'],
-            'APPLICANTPHOTO'  => $photoPath,
+            'SEX'             => '',
+            'CIVILSTATUS'     => '',
+            'BIRTHDATE'       => '1990-01-01',
+            'BIRTHPLACE'      => '',
+            'AGE'             => 0,
+            'DEGREE'          => '',
+            'NATIONALID'      => '',
+            'ADDRESS'         => '',
+            'APPLICANTPHOTO'  => '',
             'APPLICANTSTATUS' => 'active',
             'PASS'            => Hash::make($validated['PASS']),
         ]);

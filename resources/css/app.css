@@ -57,16 +57,32 @@
         }
     }
 
+    @keyframes hiringMarqueeReverse {
+        from {
+            transform: translateX(calc(-50% - 10px));
+        }
+
+        to {
+            transform: translateX(0);
+        }
+    }
+
     .hiring-track {
         animation: hiringMarquee 36s linear infinite;
     }
 
-    .hiring-marquee:hover .hiring-track {
+    .hiring-track-reverse {
+        animation: hiringMarqueeReverse 42s linear infinite;
+    }
+
+    .hiring-marquee:hover .hiring-track,
+    .hiring-marquee:hover .hiring-track-reverse {
         animation-play-state: paused;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .hiring-track {
+        .hiring-track,
+        .hiring-track-reverse {
             animation: none;
         }
     }

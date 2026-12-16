@@ -11,9 +11,11 @@ use App\Http\Controllers\Admin\AdminLocationController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\ApplicantAuthController;
+use App\Http\Controllers\ApplicantCvController;
 use App\Http\Controllers\ApplicantDashboardController;
 use App\Http\Controllers\CompanyAuthController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\JobController;
@@ -31,6 +33,9 @@ Route::post('/jobs/{job}/apply', [JobApplicationController::class, 'store'])->na
 
 Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
 Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');
+
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/contact', 'pages.contact')->name('contact');
@@ -74,6 +79,13 @@ Route::prefix('applicant')->name('applicant.')->group(function () {
     Route::get('/dashboard', [ApplicantDashboardController::class, 'index'])->name('dashboard');
     Route::put('/profile', [ApplicantDashboardController::class, 'updateProfile'])->name('profile.update');
     Route::get('/applications/{application}/cv', [ApplicantDashboardController::class, 'downloadCv'])->name('applications.cv');
+
+    // Candidate CV Builder (Overleaf-style)
+    Route::get('/cv', [ApplicantCvController::class, 'index'])->name('cv.index');
+    Route::get('/cv/create', [ApplicantCvController::class, 'create'])->name('cv.create');
+    Route::post('/cv', [ApplicantCvController::class, 'store'])->name('cv.store');
+    Route::post('/cv/parse', [ApplicantCvController::class, 'parse'])->name('cv.parse');
+    Route::delete('/cv', [ApplicantCvController::class, 'destroy'])->name('cv.destroy');
 });
 
 // Employer (Company) Auth Actions

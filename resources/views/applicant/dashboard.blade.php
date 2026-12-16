@@ -30,11 +30,18 @@
             </div>
         </div>
 
-        <a href="{{ route('jobs.index') }}"
-           class="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-[0_7px_16px_#1769e822] transition hover:bg-brand-dark">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <span>Browse Open Jobs</span>
-        </a>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('applicant.cv.index') }}"
+               class="inline-flex items-center gap-2 rounded-full border border-[#dce4f0] bg-white px-5 py-2.5 text-xs font-bold text-[#152b4b] transition hover:border-brand hover:text-brand">
+                <i class="fa-regular fa-file-lines text-brand"></i>
+                <span>My CV Builder</span>
+            </a>
+            <a href="{{ route('jobs.index') }}"
+               class="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-[0_7px_16px_#1769e822] transition hover:bg-brand-dark">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Browse Open Jobs</span>
+            </a>
+        </div>
     </div>
 
     @if (session('success'))
@@ -169,7 +176,9 @@
             : ($strengthPct >= 50 ? 'bg-brand-soft text-brand border-[#dbe7ff]' : 'bg-amber-50 text-amber-700 border-amber-200');
 
         $initialStep = (int) session('active_step', old('active_step', 1));
-        $initialFullView = (bool) session('view_full_profile', false);
+        $initialFullView = ($errors->any() || session()->has('active_step'))
+            ? (bool) session('view_full_profile', false)
+            : (bool) session('view_full_profile', true);
 
         $rawEducation = old('education', is_array($applicant->EDUCATION_HISTORY) ? $applicant->EDUCATION_HISTORY : []);
         if (empty($rawEducation)) {

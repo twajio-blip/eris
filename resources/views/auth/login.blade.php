@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @php
     $activeRole = old('auth_role', request('role', 'applicant'));
@@ -8,26 +8,26 @@
 @endphp
 
 @section('title', 'Sign In — ERIS')
+@section('auth_hero_title')
+    Welcome back to <span class="text-[#5ee0ff]">ERIS</span>
+@endsection
+@section('auth_hero_subtitle', 'Sign in to apply for verified vacancies, track employer responses, or manage your company listings.')
 
 @section('content')
-<div class="relative flex min-h-[calc(100vh-140px)] items-center justify-center overflow-hidden bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.035)_1px,transparent_1px)] bg-[size:40px_40px] px-4 py-12 sm:px-6">
-    <div class="pointer-events-none absolute -left-24 top-10 h-64 w-64 rounded-full bg-[#dbeafe]/60 blur-2xl"></div>
-    <div class="pointer-events-none absolute -right-24 bottom-10 h-64 w-64 rounded-full bg-[#e0e7ff]/60 blur-2xl"></div>
+<div class="mx-auto w-full max-w-md">
+    @if (session('success'))
+        <div class="mb-4 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-xs">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
 
-    <div class="relative w-full max-w-md">
-        @if (session('success'))
-            <div class="mb-4 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-xs">
-                <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
+    <div id="authLoginCard"
+         data-active-role="{{ $activeRole }}"
+         class="w-full py-2">
 
-        <div id="authLoginCard"
-             data-active-role="{{ $activeRole }}"
-             class="overflow-hidden rounded-3xl border border-[#e4ebf5] bg-white p-6 shadow-[0_20px_50px_rgba(17,43,81,0.07)] sm:p-8">
-
-            {{-- Compact Segmented Role Switcher --}}
-            <div class="mb-6 grid grid-cols-2 rounded-2xl bg-[#f1f5fb] p-1">
+        {{-- Compact Segmented Role Switcher --}}
+        <div class="mb-5 grid grid-cols-2 rounded-2xl border border-[#dce4f0] bg-white/70 p-1">
                 <button type="button"
                         id="tab-btn-applicant"
                         onclick="switchLoginRole('applicant')"
@@ -45,21 +45,24 @@
                 </button>
             </div>
 
+            {{-- Demo Social Login Buttons --}}
+            @include('auth.partials.social-buttons', ['actionLabel' => 'Sign in'])
+
             {{-- PANEL 1: APPLICANT SIGN IN --}}
             <div id="panel-login-applicant">
-                <div class="mb-6 text-center">
-                    <div class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-brand-soft text-base text-brand ring-1 ring-brand/15">
+                <div class="mb-4 text-center">
+                    <div class="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-2xl bg-brand-soft text-sm text-brand ring-1 ring-brand/15">
                         <i class="fa-solid fa-right-to-bracket"></i>
                     </div>
-                    <h1 class="font-head text-2xl font-extrabold tracking-tight text-navy">
+                    <h1 class="font-head text-xl font-extrabold tracking-tight text-navy">
                         Welcome back
                     </h1>
-                    <p class="mt-1 text-xs text-muted">
+                    <p class="mt-0.5 text-xs text-muted">
                         Sign in to your <span class="font-semibold text-brand">Applicant</span> account to apply and track CVs.
                     </p>
                 </div>
 
-                <form action="{{ route('applicant.login.attempt') }}" method="POST" class="space-y-4">
+                <form action="{{ route('applicant.login.attempt') }}" method="POST" class="space-y-3">
                     @csrf
                     <input type="hidden" name="auth_role" value="applicant">
 
@@ -119,19 +122,19 @@
 
             {{-- PANEL 2: COMPANY SIGN IN --}}
             <div id="panel-login-company" class="hidden">
-                <div class="mb-6 text-center">
-                    <div class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-base text-indigo-600 ring-1 ring-indigo-200">
+                <div class="mb-4 text-center">
+                    <div class="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-2xl bg-indigo-50 text-sm text-indigo-600 ring-1 ring-indigo-200">
                         <i class="fa-solid fa-building"></i>
                     </div>
-                    <h1 class="font-head text-2xl font-extrabold tracking-tight text-navy">
+                    <h1 class="font-head text-xl font-extrabold tracking-tight text-navy">
                         Company Sign In
                     </h1>
-                    <p class="mt-1 text-xs text-muted">
+                    <p class="mt-0.5 text-xs text-muted">
                         Access your <span class="font-semibold text-indigo-600">Company</span> workspace to post jobs and review applicants.
                     </p>
                 </div>
 
-                <form action="{{ route('company.login.attempt') }}" method="POST" class="space-y-4">
+                <form action="{{ route('company.login.attempt') }}" method="POST" class="space-y-3">
                     @csrf
                     <input type="hidden" name="auth_role" value="company">
 
@@ -190,7 +193,6 @@
             </div>
         </div>
     </div>
-</div>
 
 <script>
     function switchLoginRole(role) {
@@ -200,17 +202,20 @@
         const compBtn = document.getElementById('tab-btn-company');
         const appPanel = document.getElementById('panel-login-applicant');
         const compPanel = document.getElementById('panel-login-company');
+        const companyBg = document.getElementById('authBrandBgCompany');
 
         if (isApplicant) {
             appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-extrabold text-brand shadow-xs transition';
             compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-500 hover:text-navy transition';
             appPanel.classList.remove('hidden');
             compPanel.classList.add('hidden');
+            companyBg?.classList.add('opacity-0');
         } else {
             compBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-extrabold text-indigo-600 shadow-xs transition';
             appBtn.className = 'flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-500 hover:text-navy transition';
             compPanel.classList.remove('hidden');
             appPanel.classList.add('hidden');
+            companyBg?.classList.remove('opacity-0');
         }
     }
 
