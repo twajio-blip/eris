@@ -80,12 +80,15 @@ Route::prefix('applicant')->name('applicant.')->group(function () {
     Route::put('/profile', [ApplicantDashboardController::class, 'updateProfile'])->name('profile.update');
     Route::get('/applications/{application}/cv', [ApplicantDashboardController::class, 'downloadCv'])->name('applications.cv');
 
-    // Candidate CV Builder (Overleaf-style)
+    // Candidate CV Builder (Multi-CV Profiles)
     Route::get('/cv', [ApplicantCvController::class, 'index'])->name('cv.index');
     Route::get('/cv/create', [ApplicantCvController::class, 'create'])->name('cv.create');
+    Route::get('/cv/{cvId}/edit', [ApplicantCvController::class, 'edit'])->name('cv.edit');
     Route::post('/cv', [ApplicantCvController::class, 'store'])->name('cv.store');
+    Route::post('/cv/{cvId}/clone', [ApplicantCvController::class, 'clone'])->name('cv.clone');
+    Route::patch('/cv/{cvId}/default', [ApplicantCvController::class, 'setDefault'])->name('cv.default');
     Route::post('/cv/parse', [ApplicantCvController::class, 'parse'])->name('cv.parse');
-    Route::delete('/cv', [ApplicantCvController::class, 'destroy'])->name('cv.destroy');
+    Route::delete('/cv/{cvId}', [ApplicantCvController::class, 'destroy'])->name('cv.destroy');
 });
 
 // Employer (Company) Auth Actions

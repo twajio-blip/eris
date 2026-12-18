@@ -74,11 +74,13 @@
             <a href="{{ route('applicant.cv.index') }}"
                class="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-bold text-[#52627a] transition hover:border-brand hover:text-brand">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span>My CV</span>
+                <span>My CVs</span>
             </a>
 
             <div>
-                <h1 class="font-head text-base font-extrabold text-[#152b4b] sm:text-lg">Live CV Builder</h1>
+                <h1 class="font-head text-base font-extrabold text-[#152b4b] sm:text-lg">
+                    {{ $cvId ? 'Edit CV: ' . ($cv['title'] ?? 'CV Profile') : 'Create New CV' }}
+                </h1>
                 <p class="text-[11px] text-muted">Edit on the left — live A4 preview updates on the right.</p>
             </div>
         </div>
@@ -138,6 +140,32 @@
               method="POST"
               class="space-y-4 lg:col-span-5 lg:max-h-[calc(100vh-170px)] lg:overflow-y-auto lg:pr-1">
             @csrf
+            @if (!empty($cvId))
+                <input type="hidden" name="cv_id" value="{{ $cvId }}">
+            @endif
+
+            {{-- CV Profile Name & Default Toggle --}}
+            <div class="rounded-2xl border border-[#e5ecf6] bg-white p-4 shadow-2xs space-y-3">
+                <div>
+                    <label class="mb-1 block text-[11px] font-extrabold uppercase tracking-wider text-muted">CV Profile Name *</label>
+                    <input type="text"
+                           name="title"
+                           required
+                           maxlength="120"
+                           value="{{ old('title', $cv['title'] ?? 'My CV') }}"
+                           placeholder="e.g. Full-Stack Developer CV, Backend CV"
+                           class="w-full rounded-xl border border-[#dce4f0] px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-brand">
+                </div>
+
+                <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#152b4b]">
+                    <input type="checkbox"
+                           name="is_default"
+                           value="1"
+                           @checked(old('is_default', $cv['is_default'] ?? false))
+                           class="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand">
+                    <span>Set as my Default CV (used for quick job applications)</span>
+                </label>
+            </div>
 
             {{-- Template Picker --}}
             <div class="rounded-2xl border border-[#e5ecf6] bg-white p-4 shadow-2xs">

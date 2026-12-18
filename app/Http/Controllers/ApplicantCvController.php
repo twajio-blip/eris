@@ -3,15 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Applicant;
+use App\Services\ApplicantCvStore;
 use App\Services\CvParserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ApplicantCvController extends Controller
 {
+    public function __construct(private readonly ApplicantCvStore $cvStore)
+    {
+    }
+
     public function index(): View|RedirectResponse
     {
         $applicant = $this->currentApplicant();
@@ -20,9 +24,9 @@ class ApplicantCvController extends Controller
                 ->withErrors(['USERNAME' => 'Please sign in to access your CV workspace.']);
         }
 
-        $cv = $this->loadSavedCv($applicant->APPLICANTID);
+        $cvs = $this->cvStore->all($applicant->APPLICANTID);
 
-        return view('applicant.cv.index', compact('applicant', 'cv'));
+        return view('applicant.cv.index', compact('applicant', 'cvs'));
     }
 
     public function create(): View|RedirectResponse
@@ -33,10 +37,29 @@ class ApplicantCvController extends Controller
                 ->withErrors(['USERNAME' => 'Please sign in to build your CV.']);
         }
 
-        $savedCv = $this->loadSavedCv($applicant->APPLICANTID);
-        $cv = $this->mergeWithProfile($savedCv, $applicant);
+        $cv = $this->cvStore->mergeWithProfile(null, $applicant);
+        $cvId = null;
 
-        return view('applicant.cv.create', compact('applicant', 'cv', 'savedCv'));
+        return view('applicant.cv.create', compact('applicant', 'cv', 'cvId'));
+    }
+
+    public function edit(string $cvId): View|RedirectResponse
+    {
+        $applicant = $this->currentApplicant();
+        if (! $applicant) {
+            return redirect()->route('login', ['role' => 'applicant'])
+                ->withErrors(['USERNAME' => 'Please sign in to edit your CV.']);
+        }
+
+        $savedCv = $this->cvStore->find($applicant->APPLICANTID, $cvId);
+        if (! $savedCv) {
+            return redirect()->route('applicant.cv.index')
+                ->withErrors(['cv' => 'The requested CV profile was not found.']);
+        }
+
+        $cv = $this->cvStore->mergeWithProfile($savedCv, $applicant);
+
+        return view('applicant.cv.create', compact('applicant', 'cv', 'cvId'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -47,6 +70,9 @@ class ApplicantCvController extends Controller
         }
 
         $validated = $request->validate([
+            'cv_id'                    => 'nullable|string|max:80',
+            'title'                    => 'required|string|max:120',
+            'is_default'               => 'nullable|boolean',
             'template'                 => 'required|in:classic,modern,executive',
             'full_name'                => 'required|string|max:150',
             'headline'                 => 'nullable|string|max:150',
@@ -92,15 +118,51 @@ class ApplicantCvController extends Controller
             fn ($item) => is_array($item) && (filled($item['degree'] ?? null) || filled($item['institution'] ?? null))
         ));
 
-        $validated['updated_at'] = now()->toDateTimeString();
+        $cvId = $validated['cv_id'] ?? null;
+        unset($validated['cv_id']);
 
-        Storage::disk('local')->put(
-            $this->cvPath($applicant->APPLICANTID),
-            json_encode($validated, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
+        $saved = $this->cvStore->save(
+            $applicant->APPLICANTID,
+            $validated,
+            $cvId,
+            $request->boolean('is_default')
         );
 
-        return redirect()->route('applicant.cv.create')
-            ->with('success', 'Your CV has been saved! You can continue editing or download it as PDF.');
+        return redirect()->route('applicant.cv.index')
+            ->with('success', 'CV "' . $saved['title'] . '" saved successfully!');
+    }
+
+    public function clone(string $cvId): RedirectResponse
+    {
+        $applicant = $this->currentApplicant();
+        if (! $applicant) {
+            return redirect()->route('login', ['role' => 'applicant']);
+        }
+
+        $cloned = $this->cvStore->clone($applicant->APPLICANTID, $cvId);
+        if (! $cloned) {
+            return redirect()->route('applicant.cv.index')
+                ->withErrors(['cv' => 'The CV profile you tried to clone was not found.']);
+        }
+
+        return redirect()->route('applicant.cv.edit', $cloned['id'])
+            ->with('success', 'Cloned "' . $cloned['title'] . '"! You can now customize this copy.');
+    }
+
+    public function setDefault(string $cvId): RedirectResponse
+    {
+        $applicant = $this->currentApplicant();
+        if (! $applicant) {
+            return redirect()->route('login', ['role' => 'applicant']);
+        }
+
+        if (! $this->cvStore->setDefault($applicant->APPLICANTID, $cvId)) {
+            return redirect()->route('applicant.cv.index')
+                ->withErrors(['cv' => 'CV profile not found.']);
+        }
+
+        return redirect()->route('applicant.cv.index')
+            ->with('success', 'Default CV updated.');
     }
 
     public function parse(Request $request, CvParserService $parser): JsonResponse
@@ -126,17 +188,17 @@ class ApplicantCvController extends Controller
         ]);
     }
 
-    public function destroy(): RedirectResponse
+    public function destroy(string $cvId): RedirectResponse
     {
         $applicant = $this->currentApplicant();
         if (! $applicant) {
             return redirect()->route('login', ['role' => 'applicant']);
         }
 
-        Storage::disk('local')->delete($this->cvPath($applicant->APPLICANTID));
+        $this->cvStore->delete($applicant->APPLICANTID, $cvId);
 
         return redirect()->route('applicant.cv.index')
-            ->with('success', 'Saved CV removed.');
+            ->with('success', 'CV profile removed.');
     }
 
     private function currentApplicant(): ?Applicant
@@ -154,92 +216,5 @@ class ApplicantCvController extends Controller
         }
 
         return $applicant;
-    }
-
-    private function cvPath(int $applicantId): string
-    {
-        return "cvs/{$applicantId}.json";
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function loadSavedCv(int $applicantId): ?array
-    {
-        $path = $this->cvPath($applicantId);
-        if (! Storage::disk('local')->exists($path)) {
-            return null;
-        }
-
-        $decoded = json_decode(Storage::disk('local')->get($path), true);
-
-        return is_array($decoded) ? $decoded : null;
-    }
-
-    /**
-     * @param  array<string, mixed>|null  $savedCv
-     * @return array<string, mixed>
-     */
-    private function mergeWithProfile(?array $savedCv, Applicant $applicant): array
-    {
-        $profileName = trim($applicant->FNAME . ' ' . ($applicant->MNAME ? $applicant->MNAME . ' ' : '') . $applicant->LNAME);
-        if ($profileName === '') {
-            $profileName = $applicant->USERNAME;
-        }
-
-        $profileEducation = [];
-        if (is_array($applicant->EDUCATION_HISTORY)) {
-            foreach ($applicant->EDUCATION_HISTORY as $item) {
-                if (! is_array($item)) {
-                    continue;
-                }
-                if (filled($item['degree'] ?? null) || filled($item['institution'] ?? null) || filled($item['level'] ?? null)) {
-                    $profileEducation[] = [
-                        'degree'      => trim(($item['level'] ?? '') . ($item['degree'] ? ' — ' . $item['degree'] : '')),
-                        'institution' => $item['institution'] ?? '',
-                        'year'        => $item['passing_year'] ?? '',
-                        'result'      => $item['result'] ?? '',
-                    ];
-                }
-            }
-        }
-        if (empty($profileEducation) && filled($applicant->DEGREE)) {
-            $profileEducation[] = [
-                'degree'      => $applicant->DEGREE,
-                'institution' => '',
-                'year'        => '',
-                'result'      => '',
-            ];
-        }
-
-        $profileExperience = [];
-        if (filled($applicant->EXPERIENCE_SUMMARY)) {
-            $profileExperience[] = [
-                'role'        => $applicant->DEGREE ?: 'Professional Experience',
-                'company'     => '',
-                'period'      => '',
-                'description' => $applicant->EXPERIENCE_SUMMARY,
-            ];
-        }
-
-        $cv = $savedCv ?? [];
-
-        return [
-            'template'      => $cv['template'] ?? 'modern',
-            'full_name'     => filled($cv['full_name'] ?? null) ? $cv['full_name'] : $profileName,
-            'headline'      => filled($cv['headline'] ?? null) ? $cv['headline'] : ($applicant->DEGREE ?: ''),
-            'email'         => filled($cv['email'] ?? null) ? $cv['email'] : ($applicant->EMAILADDRESS ?? ''),
-            'phone'         => filled($cv['phone'] ?? null) ? $cv['phone'] : ($applicant->CONTACTNO ?? ''),
-            'address'       => filled($cv['address'] ?? null) ? $cv['address'] : ($applicant->ADDRESS ?? ''),
-            'portfolio_url' => filled($cv['portfolio_url'] ?? null) ? $cv['portfolio_url'] : ($applicant->PORTFOLIO_URL ?? ''),
-            'github_url'    => $cv['github_url'] ?? '',
-            'linkedin_url'  => $cv['linkedin_url'] ?? '',
-            'summary'       => filled($cv['summary'] ?? null) ? $cv['summary'] : ($applicant->EXPERIENCE_SUMMARY ?? ''),
-            'skills'        => filled($cv['skills'] ?? null) ? $cv['skills'] : ($applicant->SKILLS ?? ''),
-            'languages'     => $cv['languages'] ?? '',
-            'experience'    => ! empty($cv['experience']) ? $cv['experience'] : (! empty($profileExperience) ? $profileExperience : [['role' => '', 'company' => '', 'period' => '', 'description' => '']]),
-            'projects'      => ! empty($cv['projects']) ? $cv['projects'] : [['name' => '', 'subtitle' => '', 'url' => '', 'url_label' => '', 'description' => '']],
-            'education'     => ! empty($cv['education']) ? $cv['education'] : (! empty($profileEducation) ? $profileEducation : [['degree' => '', 'institution' => '', 'year' => '', 'result' => '']]),
-        ];
     }
 }
