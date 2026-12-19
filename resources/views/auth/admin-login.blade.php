@@ -3,7 +3,7 @@
 @section('title', 'Admin Sign In — ERIS')
 
 @section('content')
-<div class="mx-auto max-w-md px-4 py-14 sm:px-6">
+<div class="mx-auto max-w-md px-4 pt-28 pb-14 sm:px-6 md:pt-32">
     <div class="rounded-2xl border border-[#e9eef6] bg-white p-7 shadow-[0_12px_32px_rgba(19,43,80,0.06)]">
         <div class="mb-6 text-center">
             <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-[linear-gradient(135deg,#267df3,#0753c9)] text-lg text-white shadow-[0_8px_18px_#1769e833]">

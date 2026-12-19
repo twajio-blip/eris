@@ -3,6 +3,43 @@
 @section('title', ($event->exists ? 'Edit Event / Circular' : 'Create Event / Circular') . ' — ERIS')
 @section('page_title', $event->exists ? 'Edit Event / Circular' : 'Create Event / Circular')
 
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<style>
+    .event-editor-wrap .ql-toolbar.ql-snow {
+        border: 1px solid #dce4f0;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+        background: #f8fbff;
+        padding: 0.6rem 0.75rem;
+        font-family: inherit;
+    }
+    .event-editor-wrap .ql-container.ql-snow {
+        border: 1px solid #dce4f0;
+        border-top: 0;
+        border-bottom-left-radius: 0.75rem;
+        border-bottom-right-radius: 0.75rem;
+        background: #ffffff;
+        font-family: inherit;
+        font-size: 0.875rem;
+        min-height: 280px;
+    }
+    .event-editor-wrap .ql-editor {
+        min-height: 280px;
+        line-height: 1.7;
+        color: #2b3c56;
+    }
+    .event-editor-wrap .ql-editor.ql-blank::before {
+        font-style: normal;
+        color: #94a3b8;
+    }
+    .event-editor-wrap .ql-toolbar .ql-formats {
+        margin-right: 10px;
+        margin-bottom: 4px;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="mx-auto max-w-3xl">
     <div class="mb-4">
@@ -193,14 +230,44 @@
                 @endif
             </div>
 
-            {{-- Full Description / Details --}}
+            {{-- Full Description / Details (Rich Text Editor) --}}
+            @php
+                $rawDescription = old('DESCRIPTION', $event->DESCRIPTION ?? '');
+                $hasHtmlDescription = $rawDescription !== strip_tags((string) $rawDescription);
+                $initialEditorHtml = $rawDescription;
+                if (!$hasHtmlDescription && trim((string) $rawDescription) !== '') {
+                    $paragraphs = preg_split('/\r?\n\r?\n/', trim((string) $rawDescription)) ?: [];
+                    $initialEditorHtml = collect($paragraphs)
+                        ->map(fn ($p) => '<p>' . nl2br(e($p), false) . '</p>')
+                        ->implode('');
+                }
+            @endphp
             <div class="sm:col-span-2">
-                <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Full Details / Circular Notice *</label>
+                <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <label for="eventDescriptionInput" class="block text-xs font-bold text-[#152b4b]">
+                        Full Details / Circular Notice *
+                    </label>
+                    <button type="button"
+                        id="toggleHtmlSourceBtn"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#dce4f0] bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-[#52627a] transition hover:border-brand hover:text-brand">
+                        <i class="fa-solid fa-code text-[10px]"></i>
+                        <span>HTML Source</span>
+                    </button>
+                </div>
+
+                <div class="event-editor-wrap" id="eventVisualEditorWrap">
+                    <div id="eventDescriptionEditor">{!! $initialEditorHtml !!}</div>
+                </div>
+
                 <textarea name="DESCRIPTION"
-                    rows="6"
-                    required
+                    id="eventDescriptionInput"
+                    rows="12"
                     placeholder="Write complete event schedule, instructions, eligibility, or circular details..."
-                    class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">{{ old('DESCRIPTION', $event->DESCRIPTION) }}</textarea>
+                    class="hidden w-full rounded-xl border border-[#dce4f0] bg-slate-950 px-3.5 py-3 font-mono text-xs leading-relaxed text-slate-100 outline-none focus:border-brand">{{ $rawDescription }}</textarea>
+
+                <p class="mt-1.5 text-[11px] text-muted">
+                    Format headings, colors, highlights, lists, alignment, links, and images — it will appear exactly the same on the event details page.
+                </p>
                 @error('DESCRIPTION') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -232,4 +299,76 @@
     }
     document.addEventListener('DOMContentLoaded', toggleEventFee);
 </script>
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const editorEl = document.getElementById('eventDescriptionEditor');
+        const textarea = document.getElementById('eventDescriptionInput');
+        const visualWrap = document.getElementById('eventVisualEditorWrap');
+        const toggleBtn = document.getElementById('toggleHtmlSourceBtn');
+        const form = textarea?.closest('form');
+
+        if (!editorEl || !textarea || typeof Quill === 'undefined') {
+            return;
+        }
+
+        const quill = new Quill(editorEl, {
+            theme: 'snow',
+            placeholder: 'Design your event description: headings, colors, highlights, lists, alignment, links, images...',
+            modules: {
+                toolbar: [
+                    [{ font: [] }, { size: ['small', false, 'large', 'huge'] }],
+                    [{ header: [1, 2, 3, 4, false] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    [{ color: [] }, { background: [] }],
+                    [{ script: 'sub' }, { script: 'super' }],
+                    [{ list: 'ordered' }, { list: 'bullet' }, { list: 'check' }],
+                    [{ indent: '-1' }, { indent: '+1' }],
+                    [{ align: [] }],
+                    ['blockquote', 'code-block'],
+                    ['link', 'image'],
+                    ['clean'],
+                ],
+            },
+        });
+
+        let isSourceMode = false;
+
+        const syncToTextarea = () => {
+            if (!isSourceMode) {
+                const html = quill.root.innerHTML;
+                textarea.value = html === '<p><br></p>' ? '' : html;
+            }
+        };
+
+        quill.on('text-change', syncToTextarea);
+
+        if (toggleBtn && visualWrap) {
+            toggleBtn.addEventListener('click', () => {
+                if (!isSourceMode) {
+                    syncToTextarea();
+                    visualWrap.classList.add('hidden');
+                    textarea.classList.remove('hidden');
+                    toggleBtn.innerHTML = '<i class="fa-solid fa-eye text-[10px]"></i><span>Visual Editor</span>';
+                    isSourceMode = true;
+                } else {
+                    quill.clipboard.dangerouslyPasteHTML(textarea.value || '');
+                    textarea.classList.add('hidden');
+                    visualWrap.classList.remove('hidden');
+                    toggleBtn.innerHTML = '<i class="fa-solid fa-code text-[10px]"></i><span>HTML Source</span>';
+                    isSourceMode = false;
+                }
+            });
+        }
+
+        if (form) {
+            form.addEventListener('submit', () => {
+                syncToTextarea();
+            });
+        }
+    });
+</script>
+@endpush
 @endsection

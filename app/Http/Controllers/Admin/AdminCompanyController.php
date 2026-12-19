@@ -42,9 +42,9 @@ class AdminCompanyController extends Controller
             ->withQueryString();
 
         $counts = [
-            'all'      => Company::count(),
-            'pending'  => Company::where('COMPANYSTATUS', 'pending')->count(),
-            'active'   => Company::where('COMPANYSTATUS', 'active')->count(),
+            'all' => Company::count(),
+            'pending' => Company::where('COMPANYSTATUS', 'pending')->count(),
+            'active' => Company::where('COMPANYSTATUS', 'active')->count(),
             'inactive' => Company::where('COMPANYSTATUS', 'inactive')->count(),
         ];
 
@@ -60,7 +60,7 @@ class AdminCompanyController extends Controller
         $locations = Location::where('STATUS', 'active')->orderBy('LOCATION')->get(['LOCATIONID', 'LOCATION']);
 
         return view('admin.companies.form', [
-            'company'   => new Company(['COMPANYSTATUS' => 'active']),
+            'company' => new Company(['COMPANYSTATUS' => 'active']),
             'locations' => $locations,
         ]);
     }
@@ -70,33 +70,35 @@ class AdminCompanyController extends Controller
         abort_if(session()->has('company_id'), 403);
 
         $validated = $request->validate([
-            'COMPANYNAME'      => 'required|string|max:150',
-            'COMPANYEMAIL'     => 'nullable|email|max:150|unique:tblcompany,COMPANYEMAIL',
+            'COMPANYNAME' => 'required|string|max:150',
+            'COMPANYEMAIL' => 'nullable|email|max:150|unique:tblcompany,COMPANYEMAIL',
             'COMPANYCONTACTNO' => 'required|string|max:50',
-            'LOCATIONID'       => [
+            'LOCATIONID' => [
                 'nullable',
                 'integer',
                 Rule::exists('tbllocation', 'LOCATIONID')->where('STATUS', 'active'),
             ],
-            'COMPANYADDRESS'   => 'required|string|max:255',
-            'COMPANYMISSION'   => 'nullable|string|max:1000',
-            'COMPANYSTATUS'    => 'required|in:active,inactive,pending',
-            'COMPANYLOGO'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
-            'COMPANYPASSWORD'  => 'nullable|string|min:6',
+            'COMPANYADDRESS' => 'required|string|max:255',
+            'COMPANYMISSION' => 'nullable|string|max:1000',
+            'COMPANYSTATUS' => 'required|in:active,inactive,pending',
+            'COMPANYLOGO' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'COMPANYPASSWORD' => 'nullable|string|min:6',
         ]);
 
         if ($request->hasFile('COMPANYLOGO')) {
             $storedPath = $request->file('COMPANYLOGO')->store('companies', 'public');
-            $validated['COMPANYLOGO'] = 'storage/' . $storedPath;
+            $validated['COMPANYLOGO'] = 'storage/'.$storedPath;
         } else {
             unset($validated['COMPANYLOGO']);
         }
 
-        if (!empty($validated['COMPANYPASSWORD'])) {
+        if (! empty($validated['COMPANYPASSWORD'])) {
             $validated['COMPANYPASSWORD'] = Hash::make($validated['COMPANYPASSWORD']);
         } else {
             unset($validated['COMPANYPASSWORD']);
         }
+
+        $validated['COMPANYMISSION'] = $validated['COMPANYMISSION'] ?? '';
 
         Company::create($validated);
 
@@ -126,24 +128,24 @@ class AdminCompanyController extends Controller
         }
 
         $rules = [
-            'COMPANYNAME'      => 'required|string|max:150',
-            'COMPANYEMAIL'     => 'nullable|email|max:150|unique:tblcompany,COMPANYEMAIL,' . $company->COMPANYID . ',COMPANYID',
+            'COMPANYNAME' => 'required|string|max:150',
+            'COMPANYEMAIL' => 'nullable|email|max:150|unique:tblcompany,COMPANYEMAIL,'.$company->COMPANYID.',COMPANYID',
             'COMPANYCONTACTNO' => 'required|string|max:50',
-            'LOCATIONID'       => [
+            'LOCATIONID' => [
                 $isCompany ? 'required' : 'nullable',
                 'integer',
                 Rule::exists('tbllocation', 'LOCATIONID')->where(
                     fn ($q) => $q->where('STATUS', 'active')->orWhere('LOCATIONID', $company->LOCATIONID)
                 ),
             ],
-            'COMPANYADDRESS'   => 'required|string|max:255',
-            'COMPANYMISSION'   => 'nullable|string|max:1000',
-            'COMPANYLOGO'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
-            'remove_logo'      => 'nullable|boolean',
-            'COMPANYPASSWORD'  => 'nullable|string|min:6',
+            'COMPANYADDRESS' => 'required|string|max:255',
+            'COMPANYMISSION' => 'nullable|string|max:1000',
+            'COMPANYLOGO' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'remove_logo' => 'nullable|boolean',
+            'COMPANYPASSWORD' => 'nullable|string|min:6',
         ];
 
-        if (!$isCompany) {
+        if (! $isCompany) {
             $rules['COMPANYSTATUS'] = 'required|in:active,inactive,pending';
         }
 
@@ -159,18 +161,20 @@ class AdminCompanyController extends Controller
                 $this->deleteStoredLogo($company->COMPANYLOGO);
             }
             $storedPath = $request->file('COMPANYLOGO')->store('companies', 'public');
-            $validated['COMPANYLOGO'] = 'storage/' . $storedPath;
-        } elseif (!$request->boolean('remove_logo')) {
+            $validated['COMPANYLOGO'] = 'storage/'.$storedPath;
+        } elseif (! $request->boolean('remove_logo')) {
             unset($validated['COMPANYLOGO']);
         }
 
         unset($validated['remove_logo']);
 
-        if (!empty($validated['COMPANYPASSWORD'])) {
+        if (! empty($validated['COMPANYPASSWORD'])) {
             $validated['COMPANYPASSWORD'] = Hash::make($validated['COMPANYPASSWORD']);
         } else {
             unset($validated['COMPANYPASSWORD']);
         }
+
+        $validated['COMPANYMISSION'] = $validated['COMPANYMISSION'] ?? '';
 
         $company->update($validated);
 

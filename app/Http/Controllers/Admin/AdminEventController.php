@@ -21,9 +21,9 @@ class AdminEventController extends Controller
         if ($search = trim((string) $request->query('search'))) {
             $query->where(function ($q) use ($search) {
                 $q->where('TITLE', 'like', "%{$search}%")
-                  ->orWhere('CATEGORY', 'like', "%{$search}%")
-                  ->orWhere('SUMMARY', 'like', "%{$search}%")
-                  ->orWhere('LOCATION', 'like', "%{$search}%");
+                    ->orWhere('CATEGORY', 'like', "%{$search}%")
+                    ->orWhere('SUMMARY', 'like', "%{$search}%")
+                    ->orWhere('LOCATION', 'like', "%{$search}%");
             });
         }
 
@@ -53,8 +53,8 @@ class AdminEventController extends Controller
 
         $event = new Event([
             'CATEGORY' => 'Job Circular',
-            'STATUS'   => 'active',
-            'IS_FREE'  => true,
+            'STATUS' => 'active',
+            'IS_FREE' => true,
         ]);
 
         $locations = Location::where('STATUS', 'active')->orderBy('LOCATION')->get();
@@ -67,19 +67,25 @@ class AdminEventController extends Controller
         $this->ensureAdmin();
 
         $validated = $request->validate([
-            'TITLE'       => 'required|string|max:200',
-            'CATEGORY'    => 'required|string|max:100',
-            'SUMMARY'     => 'nullable|string|max:300',
+            'TITLE' => 'required|string|max:200',
+            'CATEGORY' => 'required|string|max:100',
+            'SUMMARY' => 'nullable|string|max:300',
             'DESCRIPTION' => 'required|string',
-            'LOCATION'    => 'nullable|string|max:150',
-            'IS_FREE'     => 'required|boolean',
-            'FEE'         => 'nullable|required_if:IS_FREE,0|integer|min:0|max:1000000',
-            'CONTACT'     => 'nullable|string|max:150',
-            'EVENT_DATE'  => 'nullable|date',
-            'END_DATE'    => 'nullable|date|after_or_equal:EVENT_DATE',
-            'STATUS'      => 'required|in:active,deactive',
-            'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'LOCATION' => 'nullable|string|max:150',
+            'IS_FREE' => 'required|boolean',
+            'FEE' => 'nullable|required_if:IS_FREE,0|integer|min:0|max:1000000',
+            'CONTACT' => 'nullable|string|max:150',
+            'EVENT_DATE' => 'nullable|date',
+            'END_DATE' => 'nullable|date|after_or_equal:EVENT_DATE',
+            'STATUS' => 'required|in:active,deactive',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
         ]);
+
+        $validated['DESCRIPTION'] = $this->sanitizeDescription($validated['DESCRIPTION']);
+
+        if (trim(strip_tags($validated['DESCRIPTION'])) === '' && ! str_contains($validated['DESCRIPTION'], '<img')) {
+            return Redirect::back()->withInput()->withErrors(['DESCRIPTION' => 'Please enter event details.']);
+        }
 
         if ($request->boolean('IS_FREE')) {
             $validated['FEE'] = null;
@@ -87,7 +93,7 @@ class AdminEventController extends Controller
 
         if ($request->hasFile('image')) {
             $storedPath = $request->file('image')->store('events', 'public');
-            $validated['IMAGE_PATH'] = 'storage/' . $storedPath;
+            $validated['IMAGE_PATH'] = 'storage/'.$storedPath;
         }
 
         unset($validated['image']);
@@ -113,20 +119,26 @@ class AdminEventController extends Controller
         $this->ensureAdmin();
 
         $validated = $request->validate([
-            'TITLE'        => 'required|string|max:200',
-            'CATEGORY'     => 'required|string|max:100',
-            'SUMMARY'      => 'nullable|string|max:300',
-            'DESCRIPTION'  => 'required|string',
-            'LOCATION'     => 'nullable|string|max:150',
-            'IS_FREE'      => 'required|boolean',
-            'FEE'          => 'nullable|required_if:IS_FREE,0|integer|min:0|max:1000000',
-            'CONTACT'      => 'nullable|string|max:150',
-            'EVENT_DATE'   => 'nullable|date',
-            'END_DATE'     => 'nullable|date|after_or_equal:EVENT_DATE',
-            'STATUS'       => 'required|in:active,deactive',
-            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'TITLE' => 'required|string|max:200',
+            'CATEGORY' => 'required|string|max:100',
+            'SUMMARY' => 'nullable|string|max:300',
+            'DESCRIPTION' => 'required|string',
+            'LOCATION' => 'nullable|string|max:150',
+            'IS_FREE' => 'required|boolean',
+            'FEE' => 'nullable|required_if:IS_FREE,0|integer|min:0|max:1000000',
+            'CONTACT' => 'nullable|string|max:150',
+            'EVENT_DATE' => 'nullable|date',
+            'END_DATE' => 'nullable|date|after_or_equal:EVENT_DATE',
+            'STATUS' => 'required|in:active,deactive',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'remove_image' => 'nullable|boolean',
         ]);
+
+        $validated['DESCRIPTION'] = $this->sanitizeDescription($validated['DESCRIPTION']);
+
+        if (trim(strip_tags($validated['DESCRIPTION'])) === '' && ! str_contains($validated['DESCRIPTION'], '<img')) {
+            return Redirect::back()->withInput()->withErrors(['DESCRIPTION' => 'Please enter event details.']);
+        }
 
         if ($request->boolean('IS_FREE')) {
             $validated['FEE'] = null;
@@ -142,7 +154,7 @@ class AdminEventController extends Controller
                 $this->deleteStoredImage($event->IMAGE_PATH);
             }
             $storedPath = $request->file('image')->store('events', 'public');
-            $validated['IMAGE_PATH'] = 'storage/' . $storedPath;
+            $validated['IMAGE_PATH'] = 'storage/'.$storedPath;
         }
 
         unset($validated['image'], $validated['remove_image']);
@@ -179,7 +191,7 @@ class AdminEventController extends Controller
 
     private function ensureAdmin(): void
     {
-        if (session()->has('company_id') || !session()->has('admin_user_id')) {
+        if (session()->has('company_id') || ! session()->has('admin_user_id')) {
             abort(403, 'Only administrators can manage events.');
         }
     }
@@ -190,5 +202,18 @@ class AdminEventController extends Controller
         if ($relative !== '' && Storage::disk('public')->exists($relative)) {
             Storage::disk('public')->delete($relative);
         }
+    }
+
+    /**
+     * Strip unsafe tags/attributes while preserving rich-text formatting HTML.
+     */
+    private function sanitizeDescription(string $html): string
+    {
+        $html = preg_replace('#<(script|style|iframe|object|embed|form|input|button|textarea|select|meta|link|base)\b[^>]*>.*?</\1>#is', '', $html) ?? $html;
+        $html = preg_replace('#<(script|style|iframe|object|embed|form|input|button|textarea|select|meta|link|base)\b[^>]*\/?>#is', '', $html) ?? $html;
+        $html = preg_replace('#\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html) ?? $html;
+        $html = preg_replace('#\s+(href|src)\s*=\s*(["\'])\s*(?:javascript|vbscript|data:(?!image/))\s*:.*?\2#i', ' $1=$2#$2', $html) ?? $html;
+
+        return trim($html);
     }
 }

@@ -1,5 +1,4 @@
 @php
-    $isHome = request()->routeIs('home');
     $isApplicantDashboard = request()->routeIs('applicant.*');
 @endphp
 
@@ -46,7 +45,7 @@
         </nav>
     </header>
 @else
-<header class="{{ $isHome ? 'fixed top-4 inset-x-0' : 'sticky top-3 mt-3' }} z-50 px-3 sm:px-6">
+<header class="fixed top-4 inset-x-0 z-50 px-3 sm:px-6">
     <nav class="mx-auto max-w-7xl rounded-full border border-white/20 bg-[#0e1f3d]/75 px-4 py-2.5 shadow-[0_14px_40px_rgba(6,16,38,0.28)] backdrop-blur-xl sm:px-6">
         <div class="flex items-center justify-between gap-4">
             {{-- Brand Logo --}}

@@ -3,7 +3,7 @@
 @section('title', 'Events & Circulars — ERIS')
 
 @section('content')
-<section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-[size:42px_42px] py-14 md:py-16 lg:py-20">
+<section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-[size:42px_42px] pt-28 pb-14 md:pt-32 md:pb-16 lg:pt-36 lg:pb-20">
     <div class="container">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>

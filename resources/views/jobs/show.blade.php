@@ -15,7 +15,7 @@
     }
 @endphp
 
-<section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-size-[42px_42px] py-14.5 md:py-17 lg:py-21.25">
+<section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-size-[42px_42px] pt-28 pb-14.5 md:pt-32 md:pb-17 lg:pt-36 lg:pb-21.25">
     <div class="container">
         {{-- Back Link --}}
         <div class="mb-6">

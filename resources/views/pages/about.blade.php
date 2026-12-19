@@ -3,7 +3,7 @@
 @section('title', 'About Us — ERIS')
 
 @section('content')
-<section class="py-[58px] md:py-[68px] lg:py-[85px]">
+<section class="pt-28 pb-[58px] md:pt-32 md:pb-[68px] lg:pt-36 lg:pb-[85px]">
     <div class="container">
         <div class="mx-auto max-w-3xl">
             <div class="text-[11px] font-extrabold tracking-[1.8px] text-brand">

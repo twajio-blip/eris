@@ -3,7 +3,7 @@
 @section('title', 'Advance Search — ERIS')
 
 @section('content')
-<section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-[size:42px_42px] py-[58px] md:py-[68px] lg:py-[85px]">
+<section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-[size:42px_42px] pt-28 pb-[58px] md:pt-32 md:pb-[68px] lg:pt-36 lg:pb-[85px]">
     <div class="container">
         {{-- Section Heading --}}
         <div class="mb-10 text-center">

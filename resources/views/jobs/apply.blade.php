@@ -8,7 +8,7 @@
     $applicantName = trim($applicant->FNAME . ' ' . ($applicant->MNAME ? $applicant->MNAME . ' ' : '') . $applicant->LNAME);
 @endphp
 
-<section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-[size:42px_42px] py-12 md:py-16">
+<section class="bg-[#f8faff] bg-[linear-gradient(to_right,rgba(23,105,232,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(23,105,232,0.03)_1px,transparent_1px)] bg-[size:42px_42px] pt-28 pb-12 md:pt-32 md:pb-16">
     <div class="container max-w-5xl">
         <div class="mb-6">
             <a href="{{ route('jobs.show', $job) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:text-brand-dark">
