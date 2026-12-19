@@ -17,6 +17,9 @@ class Event extends Model
         'DESCRIPTION',
         'IMAGE_PATH',
         'LOCATION',
+        'IS_FREE',
+        'FEE',
+        'CONTACT',
         'EVENT_DATE',
         'END_DATE',
         'STATUS',
@@ -26,6 +29,8 @@ class Event extends Model
     protected function casts(): array
     {
         return [
+            'IS_FREE'    => 'boolean',
+            'FEE'        => 'integer',
             'EVENT_DATE' => 'datetime',
             'END_DATE'   => 'datetime',
             'CREATED_AT' => 'datetime',

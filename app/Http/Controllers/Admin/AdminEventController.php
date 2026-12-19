@@ -54,6 +54,7 @@ class AdminEventController extends Controller
         $event = new Event([
             'CATEGORY' => 'Job Circular',
             'STATUS'   => 'active',
+            'IS_FREE'  => true,
         ]);
 
         $locations = Location::where('STATUS', 'active')->orderBy('LOCATION')->get();
@@ -71,11 +72,18 @@ class AdminEventController extends Controller
             'SUMMARY'     => 'nullable|string|max:300',
             'DESCRIPTION' => 'required|string',
             'LOCATION'    => 'nullable|string|max:150',
+            'IS_FREE'     => 'required|boolean',
+            'FEE'         => 'nullable|required_if:IS_FREE,0|integer|min:0|max:1000000',
+            'CONTACT'     => 'nullable|string|max:150',
             'EVENT_DATE'  => 'nullable|date',
             'END_DATE'    => 'nullable|date|after_or_equal:EVENT_DATE',
             'STATUS'      => 'required|in:active,deactive',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
         ]);
+
+        if ($request->boolean('IS_FREE')) {
+            $validated['FEE'] = null;
+        }
 
         if ($request->hasFile('image')) {
             $storedPath = $request->file('image')->store('events', 'public');
@@ -110,12 +118,19 @@ class AdminEventController extends Controller
             'SUMMARY'      => 'nullable|string|max:300',
             'DESCRIPTION'  => 'required|string',
             'LOCATION'     => 'nullable|string|max:150',
+            'IS_FREE'      => 'required|boolean',
+            'FEE'          => 'nullable|required_if:IS_FREE,0|integer|min:0|max:1000000',
+            'CONTACT'      => 'nullable|string|max:150',
             'EVENT_DATE'   => 'nullable|date',
             'END_DATE'     => 'nullable|date|after_or_equal:EVENT_DATE',
             'STATUS'       => 'required|in:active,deactive',
             'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'remove_image' => 'nullable|boolean',
         ]);
+
+        if ($request->boolean('IS_FREE')) {
+            $validated['FEE'] = null;
+        }
 
         if ($request->boolean('remove_image') && $event->IMAGE_PATH) {
             $this->deleteStoredImage($event->IMAGE_PATH);

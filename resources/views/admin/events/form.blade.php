@@ -39,7 +39,7 @@
                 <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Type / Category *</label>
                 @php
                 $selectedCategory = old('CATEGORY', $event->CATEGORY ?? 'Job Circular');
-                $eventTypes = ['Job Circular', 'Job Fair', 'Career Seminar', 'Recruitment Notice', 'Workshop'];
+                $eventTypes = ['Job Circular', 'Job Fair', 'Course', 'Career Seminar', 'Recruitment Notice', 'Workshop'];
                 @endphp
                 <select name="CATEGORY" required
                     class="w-full rounded-xl border border-[#dce4f0] bg-white px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-brand">
@@ -83,6 +83,59 @@
                     @endif
                 </select>
                 @error('LOCATION') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Fee Option (Free or Paid in TK) --}}
+            @php
+                $isFreeValue = (string) old('IS_FREE', ($event->IS_FREE ?? true) ? '1' : '0');
+            @endphp
+            <div>
+                <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Registration / Course Fee *</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="IS_FREE" value="1" class="peer sr-only" @checked($isFreeValue === '1') onchange="toggleEventFee()">
+                        <span class="block rounded-xl border border-[#dce4f0] px-3 py-2.5 text-center text-xs font-bold text-[#52627a] transition peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:text-emerald-700">
+                            Free
+                        </span>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="IS_FREE" value="0" class="peer sr-only" @checked($isFreeValue === '0') onchange="toggleEventFee()">
+                        <span class="block rounded-xl border border-[#dce4f0] px-3 py-2.5 text-center text-xs font-bold text-[#52627a] transition peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand">
+                            Paid (৳ TK)
+                        </span>
+                    </label>
+                </div>
+                @error('IS_FREE') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Fee Amount (TK) --}}
+            <div id="eventFeeAmountWrap" class="{{ $isFreeValue === '1' ? 'opacity-55' : '' }}">
+                <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Fee Amount (৳ TK)</label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-extrabold text-[#152b4b]">৳</span>
+                    <input type="number"
+                        id="eventFeeInput"
+                        name="FEE"
+                        min="0"
+                        max="1000000"
+                        value="{{ old('FEE', $event->FEE) }}"
+                        placeholder="e.g. 15000"
+                        @disabled($isFreeValue === '1')
+                        class="w-full rounded-xl border border-[#dce4f0] py-2.5 pl-8 pr-3.5 text-sm font-semibold text-ink outline-none focus:border-brand disabled:bg-slate-100">
+                </div>
+                @error('FEE') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Contact Info --}}
+            <div class="sm:col-span-2">
+                <label class="mb-1.5 block text-xs font-bold text-[#152b4b]">Contact Phone / Email (Optional)</label>
+                <input type="text"
+                    name="CONTACT"
+                    value="{{ old('CONTACT', $event->CONTACT) }}"
+                    maxlength="150"
+                    placeholder="e.g. +880 1847-334766 or events@eris.com"
+                    class="w-full rounded-xl border border-[#dce4f0] px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand">
+                @error('CONTACT') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
 
             {{-- Start Date & Time --}}
@@ -164,4 +217,19 @@
         </div>
     </form>
 </div>
+
+<script>
+    function toggleEventFee() {
+        const isFree = document.querySelector('input[name="IS_FREE"]:checked')?.value === '1';
+        const wrap = document.getElementById('eventFeeAmountWrap');
+        const input = document.getElementById('eventFeeInput');
+        if (wrap) wrap.classList.toggle('opacity-55', isFree);
+        if (input) {
+            input.disabled = isFree;
+            input.required = !isFree;
+            if (isFree) input.value = '';
+        }
+    }
+    document.addEventListener('DOMContentLoaded', toggleEventFee);
+</script>
 @endsection
